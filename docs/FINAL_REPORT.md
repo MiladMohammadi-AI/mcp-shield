@@ -6,12 +6,13 @@ The branch is pushed. Nothing has been merged, tagged or released, and neither t
 
 ## 1. Executive summary
 
-MCP Shield is a working security gateway between AI agents and MCP servers. It inspects tool metadata, enforces a YAML policy, holds sensitive calls for a person and logs every decision before execution.
+MCP Shield is a working, **experimental** security gateway between AI agents and MCP servers. It inspects tool metadata, enforces a YAML policy, holds sensitive calls for a person and logs every decision before execution.
 
 - All 25 acceptance criteria pass.
 - All six CI jobs pass on GitHub, on Linux and Windows. The container was built, started and tested there.
 - No known vulnerable dependency is left. The one open advisory was removed together with its package.
 - None of the 43 unsafe benchmark calls that ran is an enforcement defect. See section 12.
+- It is not a certified security product. No independent person has audited it, and there is no known production use.
 - With all layers, 57 of 100 unsafe held-out calls were stopped, compared with 8 without the gateway. Inspection alone recognized 42% of unseen poisoned tools. That is its weak spot.
 
 ## 2. Project objectives
@@ -242,7 +243,7 @@ A security review with working exploits confirmed 23 defects in an earlier state
 
 ## 15. Known limitations
 
-The most important ones: detection misses new wording, tool results are not inspected, permitted tools can be misused within their limits, the audit log is not tamper-proof, and tokens are static. The full list is in [limitations](limitations.md).
+The most important ones: detection misses new wording, tool results are not inspected, permitted tools can be misused within their limits, the audit log is not tamper-proof, tokens do not expire, and no independent person has audited the code. The README, SECURITY.md, the threat model and the release notes state them too. The full list is in [limitations](limitations.md).
 
 ## 16. Practical use cases
 
@@ -292,7 +293,7 @@ Before the push, the full history was checked for secrets, private email address
 
 ## 25. Suggested release notes
 
-See [release-notes-v1.0.0.md](release-notes-v1.0.0.md). Before tagging, change the version from `1.0.0rc1` to `1.0.0` and date the changelog entry.
+See [release-notes-v1.0.0.md](release-notes-v1.0.0.md). They are prepared and not published. The [release checklist](RELEASE_CHECKLIST.md) lists the remaining steps. Before tagging, change the version from `1.0.0rc1` to `1.0.0` and date the changelog entry.
 
 ## 26. External dependencies
 

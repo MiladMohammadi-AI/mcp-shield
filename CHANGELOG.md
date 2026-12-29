@@ -26,4 +26,7 @@ Release candidate for 1.0.0. Not published yet.
 
 - Tool results, MCP resources and MCP prompts are not inspected. Resources and prompts are not forwarded.
 - Pattern rules blocked 42% of unseen malicious tools in the benchmark.
+- Limits apply to single calls, not to several calls together.
 - The audit log is not tamper-proof.
+- Access tokens do not expire.
+- No independent security audit has taken place.

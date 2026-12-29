@@ -26,6 +26,8 @@ Company data and actions behind MCP servers, secrets on the agent's machine, and
 | Sensitive action without oversight | Approval bound to the exact call, single use | A reviewer who approves without reading |
 | Replay or change of an approved call | Fingerprint and atomic use | None known |
 | Agent approves itself | Separate tokens for agents and people | Shared or stolen console tokens |
+| Stolen token | Separate tokens per agent and person, read from the environment and not from the configuration file | No expiry, and revoking needs a restart |
+| Changed or deleted audit events | Written before execution, no delete function in the API | Anyone with write access to the database file |
 | Undeclared or malformed arguments | JSON Schema checks, undeclared arguments are rejected | Values that are valid but harmful |
 | Secrets in the log | Redaction by format and key name | Secrets without a known format under ordinary names |
 | Schema that loads remote content | References to other documents are never fetched | None known |
@@ -34,6 +36,15 @@ Company data and actions behind MCP servers, secrets on the agent's machine, and
 | Overload | Size limits, timeouts, cap on open requests | No rate limit |
 | Slow regular expression in a schema or policy | A 0.5 second limit for each check, then the call is denied | A few slow calls still cost processor time |
 | Server that hangs or resends | Time limits for lists and calls, each call is sent once | A call that timed out may have run |
+
+## Main remaining risks
+
+1. **Tool results are not inspected.** A permitted tool can return text that manipulates the model.
+2. **Detection misses new wording.** 35 of 60 unseen poisoned tools passed inspection.
+3. **No limits across calls.** Many permitted calls can add up to damage that no single call shows.
+4. **The audit log is not tamper-proof.** Write access to the database is enough to change it.
+5. **Tokens do not expire.** A stolen token works until its variable is changed and the gateway restarts.
+6. **No independent audit.** Unknown defects are likely in software of this age.
 
 ## Out of scope
 

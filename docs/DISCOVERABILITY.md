@@ -4,7 +4,7 @@ These settings have to be entered on GitHub by the maintainer. None of them guar
 
 | Setting | Recommendation |
 | --- | --- |
-| Description | Security gateway for AI agents: inspects MCP tools, enforces least privilege, requires human approval and audits every tool call. |
+| Description | Experimental open-source security gateway for AI agents: inspects MCP tools, enforces least privilege, requires human approval and audits every tool call. |
 | Website | The GitHub Pages address, once the documentation is published |
 | Topics | `mcp` `model-context-protocol` `mcp-security` `ai-agents` `ai-security` `agent-security` `cybersecurity` `prompt-injection` `tool-poisoning` `access-control` `security-gateway` `human-in-the-loop` `llm-security` `python` `fastapi` `docker` `devsecops` |
 | Social preview | Upload `assets/marketing/social-preview.png` under Settings, General |

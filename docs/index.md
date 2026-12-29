@@ -1,6 +1,6 @@
 # MCP Shield
 
-**A security gateway for AI agents that use the Model Context Protocol (MCP).** It sits between an agent and its MCP servers, checks every tool and every call, and records what happened.
+**An experimental open-source security gateway for AI agents that use the Model Context Protocol (MCP).** It sits between an agent and its MCP servers, checks every tool and every call, and records what happened.
 
 ![System architecture](assets/diagrams/system-architecture.png)
 
@@ -19,4 +19,4 @@
 | Know what it can and cannot stop | [Threat model](threat-model.md) and [Limitations](limitations.md) |
 | Judge the evidence | [Benchmark methodology](benchmark-methodology.md) and [Results](results.md) |
 
-MCP Shield is a release candidate. It has been tested with synthetic data on local servers and has no known production deployment.
+MCP Shield is experimental. It has been tested with synthetic data on local servers. It has no security certification, no independent audit and no known production use.

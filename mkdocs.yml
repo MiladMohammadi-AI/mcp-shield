@@ -1,5 +1,5 @@
 site_name: MCP Shield
-site_description: Security gateway for AI agents that use the Model Context Protocol. Tool inspection, least privilege, human approval and audit logging.
+site_description: Experimental open-source security gateway for AI agents that use the Model Context Protocol. Tool inspection, least privilege, human approval and audit logging.
 site_url: https://miladmohammadi-ai.github.io/mcp-shield/
 repo_url: https://github.com/MiladMohammadi-AI/mcp-shield
 repo_name: MiladMohammadi-AI/mcp-shield
@@ -39,6 +39,7 @@ exclude_docs: |
   LINKEDIN_POST.md
   PORTFOLIO.md
   DISCOVERABILITY.md
+  RELEASE_CHECKLIST.md
   release-notes-v1.0.0.md
 
 nav:

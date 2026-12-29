@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "mcp-shield"
 version = "1.0.0rc1"
-description = "Security gateway for AI agents: inspects MCP tool metadata, enforces least-privilege policy, holds sensitive calls for human approval and audits tool execution."
+description = "Experimental security gateway for AI agents: inspects MCP tool metadata, enforces least-privilege policy, holds sensitive calls for human approval and audits tool execution."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
@@ -13,7 +13,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "Milad Mohammadi" }]
 keywords = ["mcp", "model-context-protocol", "ai-security", "agent-security", "access-control", "prompt-injection"]
 classifiers = [
-  "Development Status :: 4 - Beta",
+  "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
   "Programming Language :: Python :: 3.12",
   "Topic :: Security",

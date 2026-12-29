@@ -4,7 +4,7 @@ Use only what you can explain. The [learning guide](LEARNING_GUIDE.md) prepares 
 
 ## CV project description
 
-**MCP Shield, security gateway for AI agents** (Python, FastAPI, React, SQLite, Docker). Open-source gateway that inspects MCP tools, enforces least-privilege policies, requires human approval for sensitive calls and logs every decision. Evaluated on a frozen held-out data set.
+**MCP Shield, security gateway for AI agents** (Python, FastAPI, React, SQLite, Docker). Experimental open-source gateway that inspects MCP tools, enforces least-privilege policies, requires human approval for sensitive calls and logs every decision. Evaluated on a frozen held-out data set.
 
 ## Resume bullet points
 
@@ -14,7 +14,7 @@ Use only what you can explain. The [learning guide](LEARNING_GUIDE.md) prepares 
 
 ## LinkedIn project entry
 
-MCP Shield is an open-source security gateway between AI agents and Model Context Protocol servers. It scans tool metadata for poisoning, applies YAML policies with argument limits, holds sensitive operations for human approval and keeps a searchable audit log. The project includes a React dashboard, a local security lab and a reproducible benchmark that separates development data from held-out data. Python, FastAPI, Pydantic, SQLite, React, TypeScript, Docker, GitHub Actions.
+MCP Shield is an experimental open-source security gateway between AI agents and Model Context Protocol servers. It scans tool metadata for poisoning, applies YAML policies with argument limits, holds sensitive operations for human approval and keeps a searchable audit log. The project includes a React dashboard, a local security lab and a reproducible benchmark that separates development data from held-out data. Python, FastAPI, Pydantic, SQLite, React, TypeScript, Docker, GitHub Actions.
 
 ## 30-second explanation
 

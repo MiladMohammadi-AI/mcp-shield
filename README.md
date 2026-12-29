@@ -18,7 +18,9 @@
   <a href="docs/index.md">Documentation</a>
 </p>
 
-**MCP Shield is an open-source security gateway that sits between an AI agent and its MCP servers.** It inspects tool metadata for poisoning, enforces a least-privilege policy written in YAML, holds sensitive calls until a person approves them, and records every decision. The agent keeps speaking plain Model Context Protocol and needs no code changes.
+**MCP Shield is an experimental open-source security gateway that sits between an AI agent and its MCP servers.** It inspects tool metadata for poisoning, enforces a least-privilege policy written in YAML, holds sensitive calls until a person approves them, and records every decision. The agent keeps speaking plain Model Context Protocol and needs no code changes.
+
+> **Status: experimental.** MCP Shield has no security certification, no independent audit and no known production use. It does not inspect tool results, and its inspection missed 58% of unseen poisoned tools in the benchmark. Read [what it does not do](#what-it-does-not-do) first.
 
 ![A poisoned tool is blocked, a refund waits for approval and then runs once](docs/assets/demo.gif)
 
@@ -156,9 +158,12 @@ The gateway raised the median time of a local call from 2.8 ms to 8.5 ms. In an 
 ## What it does not do
 
 - **Tool results are not inspected.** A permitted tool can return text that manipulates the model.
-- **Allowed tools can be misused within their limits**, for example by many small refunds in a row.
+- **New wording often passes inspection.** The rules missed 35 of 60 unseen poisoned tools.
+- **Each call is judged on its own.** Allowed tools can be misused within their limits, for example by many small refunds in a row.
 - **It only guards calls that pass through it.** An agent with a direct connection or a shell can go around it.
 - **The audit log is not tamper-proof.** Whoever can write to the database file can change it.
+- **Access tokens do not expire.** To revoke one, change its environment variable and restart the gateway.
+- **No independent person has audited it.** An AI-run review found 23 defects before the release candidate, and more are possible.
 - **Synthetic tests do not prove real-world security.** All test cases were written for this project.
 
 Read the [threat model](docs/threat-model.md) and [limitations](docs/limitations.md) before relying on it.

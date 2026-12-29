@@ -1,7 +1,7 @@
 # FAQ
 
 **Is this an AI agent firewall?**
-In the sense that it decides which tool calls pass, yes. It does not filter prompts, model output or tool results.
+No. It decides which tool calls pass, but it does not filter prompts, model output or tool results, and it is not a certified security product.
 
 **Does it need an API key or a language model?**
 No. All checks run locally.
@@ -28,4 +28,4 @@ No, on purpose. If a call is routine, allow it in the policy with limits.
 Yes. Give each person an own entry under `console`, so the audit log shows who decided.
 
 **Is it ready for production?**
-It is a release candidate without known production use. Read the [limitations](limitations.md) and test it with your own servers first.
+It is experimental, without an independent audit or known production use. Read the [limitations](limitations.md) and test it with your own servers first.
