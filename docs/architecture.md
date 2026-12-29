@@ -2,6 +2,8 @@
 
 MCP Shield is one Python process that speaks MCP on both sides. To the agent it is an MCP server. To the real servers it is an MCP client. Both sides use the official Python SDK. Nothing in the protocol handling is simulated. Only the demo servers and their data are made up.
 
+![System architecture](assets/diagrams/system-architecture.png)
+
 ## Components
 
 ![Components](assets/diagrams/components.png)

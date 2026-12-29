@@ -17,12 +17,12 @@ State on 29 December 2026.
 
 - [x] The maintainer approved the merge and the release
 - [x] Version `1.0.0` in `pyproject.toml` and a dated changelog entry
-- [ ] CI passes on `main` before the tag is created
-- [ ] Tag `v1.0.0` and GitHub release with the [release notes](release-notes-v1.0.0.md)
-- [ ] Documentation website published
-- [ ] Description, website and topics from [DISCOVERABILITY.md](DISCOVERABILITY.md)
-- [ ] Private vulnerability reporting enabled
-- [ ] Repository, release page, website and installation checked after publication
+- [x] CI passes on `main` before the tag is created
+- [x] Tag `v1.0.0` and GitHub release with the [release notes](release-notes-v1.0.0.md)
+- [x] Documentation website published
+- [x] Description, website and topics from [DISCOVERABILITY.md](DISCOVERABILITY.md)
+- [x] Private vulnerability reporting enabled
+- [x] Repository, release page, website and installation checked after publication
 
 ## Still open, for the maintainer
 
