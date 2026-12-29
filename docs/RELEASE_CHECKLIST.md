@@ -22,6 +22,7 @@ State on 29 December 2026.
 - [x] Documentation website published
 - [x] Description, website and topics from [DISCOVERABILITY.md](DISCOVERABILITY.md)
 - [x] Private vulnerability reporting enabled
+- [x] Dependabot alerts enabled, CI jobs required for `main`
 - [x] Repository, release page, website and installation checked after publication
 
 ## Still open, for the maintainer
@@ -30,5 +31,4 @@ State on 29 December 2026.
 - [ ] Work through the [learning guide](LEARNING_GUIDE.md)
 - [ ] Start the container once with Docker Desktop
 - [ ] Upload the social preview image
-- [ ] Enable Dependabot alerts and require the CI jobs for `main`
 - [ ] Publish the [LinkedIn post](LINKEDIN_POST.md)
