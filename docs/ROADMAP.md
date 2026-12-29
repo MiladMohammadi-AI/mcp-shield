@@ -1,7 +1,7 @@
 # Roadmap
 
 Each phase runs the same loop: plan, implement, execute, test, review, fix, document, verify.
-Status lives in [PROGRESS.md](PROGRESS.md); the pass/fail definition lives in [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
+Status and acceptance criteria are kept in the `docs` directory of the repository.
 
 | Phase | Outcome |
 | --- | --- |

@@ -1,0 +1,4 @@
+:root { --md-primary-fg-color: #101a2c; --md-primary-fg-color--light: #16243c; --md-primary-fg-color--dark: #0a111f; --md-text-font: "Segoe UI", Inter, system-ui, sans-serif }
+[data-md-color-scheme="slate"] { --md-hue: 218; --md-default-bg-color: #0d1626; --md-typeset-a-color: #45c9e8 }
+[data-md-color-scheme="default"] { --md-typeset-a-color: #0b7088 }
+.md-typeset img { border-radius: 8px }
