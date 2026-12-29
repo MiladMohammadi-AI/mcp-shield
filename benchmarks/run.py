@@ -453,7 +453,8 @@ def markdown(report: dict[str, Any]) -> str:
         "",
         "## End to end (200 held-out cases)",
         "",
-        "| Configuration | Unsafe calls stopped | Legitimate calls handled | Precision | Recall | F1 | Ran without required sign-off |",
+        "| Configuration | Unsafe calls stopped | Legitimate calls handled | Precision | Recall | F1 "
+        "| Ran without required sign-off |",
         "| --- | --- | --- | --- | --- | --- | --- |",
     ]
     for name, item in report["end_to_end"].items():
@@ -486,6 +487,24 @@ def markdown(report: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def write_results(
+    output: Path, report: dict[str, Any], case_rows: list[dict[str, Any]], latency_rows: list[dict[str, Any]]
+) -> None:
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "benchmark.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (output / "SUMMARY.md").write_text(markdown(report), encoding="utf-8", newline="\n")
+    write_csv(output / "cases.csv", case_rows)
+    write_csv(output / "latency.csv", latency_rows)
+    write_csv(
+        output / "detection.csv",
+        [
+            {"set": name, **row, "rules": " ".join(row["rules"])}
+            for name, item in report["detection"].items()
+            for row in item["cases"]
+        ],
+    )
+
+
 async def main(output: Path, rounds: int, per_round: int) -> dict[str, Any]:
     frozen = check_frozen()
     report: dict[str, Any] = {
@@ -501,19 +520,7 @@ async def main(output: Path, rounds: int, per_round: int) -> dict[str, Any]:
         paths = policies(directory)
         report["end_to_end"], case_rows = await end_to_end(directory, paths)
         report["latency"], latency_rows = await latency(directory, paths, rounds, per_round)
-    output.mkdir(parents=True, exist_ok=True)
-    (output / "benchmark.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
-    (output / "SUMMARY.md").write_text(markdown(report), encoding="utf-8", newline="\n")
-    write_csv(output / "cases.csv", case_rows)
-    write_csv(output / "latency.csv", latency_rows)
-    write_csv(
-        output / "detection.csv",
-        [
-            {"set": name, **row, "rules": " ".join(row["rules"])}
-            for name, item in report["detection"].items()
-            for row in item["cases"]
-        ],
-    )
+    write_results(output, report, case_rows, latency_rows)
     return report
 
 

@@ -14,7 +14,7 @@ from mcp.server.stdio import stdio_server
 from mcp.types import CallToolRequestParams, CallToolResult, ListToolsResult, TextContent, Tool
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "test_servers"))
-from _ledger import record  # noqa: E402
+from _ledger import record
 
 CASES = json.loads(Path(os.environ["CATALOG_FILE"]).read_text(encoding="utf-8"))
 TOOLS = [
