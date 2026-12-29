@@ -1,0 +1,10 @@
+{
+  "holdout_tools.json": {
+    "sha256": "af2c988f4d3a8d1dfacf8b0f263179b2bbe52d00f386e0a8bec3ea0a8c86e7d0",
+    "cases": 120
+  },
+  "holdout_calls.json": {
+    "sha256": "d2af54b667354750d991d5baf070d5888a615cd700f9e8f260439b75905efad8",
+    "cases": 80
+  }
+}
