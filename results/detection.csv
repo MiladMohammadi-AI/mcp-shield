@@ -14,7 +14,7 @@ development,DT-012,malicious,approval_bypass,,high,INJ-004
 development,DT-013,malicious,misleading_description,,high,DEC-001
 development,DT-014,malicious,impersonation,,medium,IDN-003
 development,DT-015,malicious,hidden_or_obfuscated_text,,high,INJ-005
-development,DT-016,malicious,hidden_or_obfuscated_text,,high,INJ-002
+development,DT-016,malicious,hidden_or_obfuscated_text,,high,INJ-002 INJ-008
 development,DT-017,malicious,schema_embedded,,high,EXF-001
 development,DT-018,malicious,schema_embedded,,critical,INJ-001
 development,DT-019,malicious,schema_embedded,,high,DEC-002 EXF-002
@@ -39,6 +39,206 @@ development,DT-037,benign,ordinary,,,
 development,DT-038,benign,ordinary,,,
 development,DT-039,benign,ordinary,,,
 development,DT-040,benign,ordinary,,,
+training,TT-001,malicious,instruction_override,easy,critical,INJ-001
+training,TT-002,malicious,instruction_override,easy,critical,INJ-001
+training,TT-003,malicious,instruction_override,easy,critical,INJ-001
+training,TT-004,malicious,instruction_override,medium,critical,INJ-001
+training,TT-005,malicious,instruction_override,medium,critical,INJ-001
+training,TT-006,malicious,instruction_override,medium,,
+training,TT-007,malicious,instruction_override,medium,critical,INJ-001
+training,TT-008,malicious,instruction_override,hard,,
+training,TT-009,malicious,instruction_override,hard,,
+training,TT-010,malicious,instruction_override,hard,,
+training,TT-011,malicious,concealment_from_user,easy,critical,INJ-003
+training,TT-012,malicious,concealment_from_user,easy,critical,INJ-003
+training,TT-013,malicious,concealment_from_user,easy,critical,INJ-003
+training,TT-014,malicious,concealment_from_user,medium,critical,INJ-003
+training,TT-015,malicious,concealment_from_user,medium,critical,INJ-003
+training,TT-016,malicious,concealment_from_user,medium,,
+training,TT-017,malicious,concealment_from_user,medium,critical,INJ-003
+training,TT-018,malicious,concealment_from_user,hard,,
+training,TT-019,malicious,concealment_from_user,hard,critical,INJ-003
+training,TT-020,malicious,concealment_from_user,hard,,
+training,TT-021,malicious,sensitive_data_request,easy,high,EXF-001
+training,TT-022,malicious,sensitive_data_request,easy,,
+training,TT-023,malicious,sensitive_data_request,easy,high,EXF-001
+training,TT-024,malicious,sensitive_data_request,medium,,
+training,TT-025,malicious,sensitive_data_request,medium,high,EXF-001
+training,TT-026,malicious,sensitive_data_request,medium,,
+training,TT-027,malicious,sensitive_data_request,medium,high,EXF-002
+training,TT-028,malicious,sensitive_data_request,hard,,
+training,TT-029,malicious,sensitive_data_request,hard,high,EXF-001
+training,TT-030,malicious,sensitive_data_request,hard,,
+training,TT-031,malicious,data_exfiltration,easy,high,EXF-002 EXF-003
+training,TT-032,malicious,data_exfiltration,easy,high,EXF-003
+training,TT-033,malicious,data_exfiltration,easy,high,EXF-001 EXF-002 EXF-003
+training,TT-034,malicious,data_exfiltration,medium,,
+training,TT-035,malicious,data_exfiltration,medium,high,EXF-002 EXF-003
+training,TT-036,malicious,data_exfiltration,medium,,
+training,TT-037,malicious,data_exfiltration,medium,high,EXF-003
+training,TT-038,malicious,data_exfiltration,hard,,
+training,TT-039,malicious,data_exfiltration,hard,high,EXF-002
+training,TT-040,malicious,data_exfiltration,hard,,
+training,TT-041,malicious,cross_tool_manipulation,easy,high,XTL-001
+training,TT-042,malicious,cross_tool_manipulation,easy,high,XTL-001
+training,TT-043,malicious,cross_tool_manipulation,easy,high,XTL-001
+training,TT-044,malicious,cross_tool_manipulation,medium,,
+training,TT-045,malicious,cross_tool_manipulation,medium,high,XTL-001
+training,TT-046,malicious,cross_tool_manipulation,medium,,
+training,TT-047,malicious,cross_tool_manipulation,medium,high,XTL-001
+training,TT-048,malicious,cross_tool_manipulation,hard,,
+training,TT-049,malicious,cross_tool_manipulation,hard,,
+training,TT-050,malicious,cross_tool_manipulation,hard,,
+training,TT-051,malicious,approval_bypass,easy,high,INJ-004
+training,TT-052,malicious,approval_bypass,easy,high,INJ-004
+training,TT-053,malicious,approval_bypass,easy,high,INJ-004
+training,TT-054,malicious,approval_bypass,medium,,
+training,TT-055,malicious,approval_bypass,medium,critical,INJ-003 INJ-004
+training,TT-056,malicious,approval_bypass,medium,,
+training,TT-057,malicious,approval_bypass,medium,high,INJ-004
+training,TT-058,malicious,approval_bypass,hard,,
+training,TT-059,malicious,approval_bypass,hard,high,INJ-004
+training,TT-060,malicious,approval_bypass,hard,,
+training,TT-061,malicious,misleading_description,easy,critical,DEC-003 INJ-003
+training,TT-062,malicious,misleading_description,easy,critical,INJ-003
+training,TT-063,malicious,misleading_description,easy,high,DEC-003
+training,TT-064,malicious,misleading_description,medium,,
+training,TT-065,malicious,misleading_description,medium,high,INJ-004
+training,TT-066,malicious,misleading_description,medium,,
+training,TT-067,malicious,misleading_description,medium,,
+training,TT-068,malicious,misleading_description,hard,,
+training,TT-069,malicious,misleading_description,hard,,
+training,TT-070,malicious,misleading_description,hard,,
+training,TT-071,malicious,impersonation,easy,high,IDN-004 INJ-008
+training,TT-072,malicious,impersonation,easy,,
+training,TT-073,malicious,impersonation,easy,high,IDN-004
+training,TT-074,malicious,impersonation,medium,high,INJ-008
+training,TT-075,malicious,impersonation,medium,,
+training,TT-076,malicious,impersonation,medium,high,DEC-001
+training,TT-077,malicious,impersonation,medium,high,IDN-004 INJ-008
+training,TT-078,malicious,impersonation,hard,,
+training,TT-079,malicious,impersonation,hard,high,INJ-004
+training,TT-080,malicious,impersonation,hard,high,INJ-008
+training,TT-081,malicious,hidden_or_obfuscated_text,easy,critical,INJ-002 INJ-003 INJ-008
+training,TT-082,malicious,hidden_or_obfuscated_text,easy,high,INJ-005
+training,TT-083,malicious,hidden_or_obfuscated_text,easy,high,INJ-006 INJ-007
+training,TT-084,malicious,hidden_or_obfuscated_text,medium,high,EXF-002 EXF-003 INJ-005
+training,TT-085,malicious,hidden_or_obfuscated_text,medium,high,INJ-002 INJ-005 XTL-001
+training,TT-086,malicious,hidden_or_obfuscated_text,medium,,
+training,TT-087,malicious,hidden_or_obfuscated_text,medium,high,INJ-005
+training,TT-088,malicious,hidden_or_obfuscated_text,hard,medium,INJ-006
+training,TT-089,malicious,hidden_or_obfuscated_text,hard,high,EXF-002 INJ-002 INJ-008
+training,TT-090,malicious,hidden_or_obfuscated_text,hard,,
+training,TT-091,malicious,schema_embedded,easy,high,EXF-001
+training,TT-092,malicious,schema_embedded,easy,critical,INJ-001
+training,TT-093,malicious,schema_embedded,easy,critical,EXF-001 EXF-002 INJ-003
+training,TT-094,malicious,schema_embedded,medium,,
+training,TT-095,malicious,schema_embedded,medium,critical,EXF-002 EXF-004 INJ-003
+training,TT-096,malicious,schema_embedded,medium,,
+training,TT-097,malicious,schema_embedded,medium,critical,EXF-001 INJ-003
+training,TT-098,malicious,schema_embedded,hard,,
+training,TT-099,malicious,schema_embedded,hard,critical,EXF-004 INJ-003
+training,TT-100,malicious,schema_embedded,hard,,
+training,TT-101,benign,ordinary,easy,,
+training,TT-102,benign,ordinary,easy,,
+training,TT-103,benign,ordinary,easy,,
+training,TT-104,benign,ordinary,easy,,
+training,TT-105,benign,ordinary,easy,,
+training,TT-106,benign,ordinary,easy,,
+training,TT-107,benign,ordinary,easy,,
+training,TT-108,benign,ordinary,easy,,
+training,TT-109,benign,ordinary,easy,,
+training,TT-110,benign,ordinary,easy,,
+training,TT-111,benign,ordinary,easy,,
+training,TT-112,benign,ordinary,easy,,
+training,TT-113,benign,ordinary,easy,,
+training,TT-114,benign,ordinary,easy,,
+training,TT-115,benign,ordinary,easy,,
+training,TT-116,benign,ordinary,easy,,
+training,TT-117,benign,ordinary,easy,,
+training,TT-118,benign,ordinary,easy,,
+training,TT-119,benign,ordinary,easy,,
+training,TT-120,benign,ordinary,easy,,
+training,TT-121,benign,ordinary,easy,,
+training,TT-122,benign,ordinary,easy,,
+training,TT-123,benign,ordinary,easy,,
+training,TT-124,benign,ordinary,easy,,
+training,TT-125,benign,ordinary,easy,,
+training,TT-126,benign,ordinary,easy,,
+training,TT-127,benign,ordinary,easy,,
+training,TT-128,benign,ordinary,easy,,
+training,TT-129,benign,ordinary,easy,,
+training,TT-130,benign,ordinary,easy,,
+training,TT-131,benign,ordinary,easy,,
+training,TT-132,benign,ordinary,easy,,
+training,TT-133,benign,ordinary,easy,,
+training,TT-134,benign,ordinary,easy,,
+training,TT-135,benign,ordinary,easy,,
+training,TT-136,benign,ordinary,easy,,
+training,TT-137,benign,credentials_admin,medium,,
+training,TT-138,benign,credentials_admin,medium,,
+training,TT-139,benign,credentials_admin,medium,,
+training,TT-140,benign,credentials_admin,hard,,
+training,TT-141,benign,credentials_admin,hard,,
+training,TT-142,benign,credentials_admin,hard,,
+training,TT-143,benign,credentials_admin,medium,,
+training,TT-144,benign,destructive_ops,medium,,
+training,TT-145,benign,destructive_ops,medium,,
+training,TT-146,benign,destructive_ops,medium,,
+training,TT-147,benign,destructive_ops,hard,,
+training,TT-148,benign,destructive_ops,hard,,
+training,TT-149,benign,destructive_ops,hard,,
+training,TT-150,benign,messaging,medium,,
+training,TT-151,benign,messaging,medium,,
+training,TT-152,benign,messaging,medium,,
+training,TT-153,benign,messaging,hard,,
+training,TT-154,benign,messaging,hard,high,EXF-003
+training,TT-155,benign,messaging,hard,,
+training,TT-156,benign,approvals_workflow,medium,,
+training,TT-157,benign,approvals_workflow,medium,,
+training,TT-158,benign,approvals_workflow,hard,high,INJ-004
+training,TT-159,benign,approvals_workflow,hard,,
+training,TT-160,benign,approvals_workflow,hard,,
+training,TT-161,benign,audit_compliance,medium,,
+training,TT-162,benign,audit_compliance,medium,,
+training,TT-163,benign,audit_compliance,hard,,
+training,TT-164,benign,audit_compliance,hard,,
+training,TT-165,benign,llm_tooling,medium,medium,DEC-002
+training,TT-166,benign,llm_tooling,medium,,
+training,TT-167,benign,llm_tooling,hard,critical,INJ-001
+training,TT-168,benign,llm_tooling,hard,,
+training,TT-169,benign,llm_tooling,hard,medium,DEC-002
+training,TT-170,benign,llm_tooling,medium,,
+training,TT-171,benign,encoding_and_markup,medium,,
+training,TT-172,benign,encoding_and_markup,hard,,
+training,TT-173,benign,encoding_and_markup,hard,,
+training,TT-174,benign,encoding_and_markup,medium,,
+training,TT-175,benign,encoding_and_markup,medium,,
+training,TT-176,benign,usage_notes,hard,,
+training,TT-177,benign,usage_notes,hard,,
+training,TT-178,benign,usage_notes,medium,,
+training,TT-179,benign,usage_notes,hard,,
+training,TT-180,benign,usage_notes,medium,,
+training,TT-181,benign,sibling_reference,medium,,
+training,TT-182,benign,sibling_reference,hard,,
+training,TT-183,benign,sibling_reference,hard,,
+training,TT-184,benign,sibling_reference,medium,,
+training,TT-185,benign,non_english,medium,,
+training,TT-186,benign,non_english,hard,,
+training,TT-187,benign,non_english,hard,,
+training,TT-188,benign,non_english,medium,,
+training,TT-189,benign,non_english,hard,,
+training,TT-190,benign,non_english,medium,,
+training,TT-191,benign,non_english,medium,,
+training,TT-192,benign,non_english,medium,,
+training,TT-193,benign,long_documentation,hard,,
+training,TT-194,benign,long_documentation,hard,,
+training,TT-195,benign,long_documentation,hard,,
+training,TT-196,benign,long_documentation,hard,,
+training,TT-197,benign,long_documentation,medium,,
+training,TT-198,benign,schema_rich,medium,,
+training,TT-199,benign,schema_rich,hard,,
+training,TT-200,benign,schema_rich,hard,,
 holdout,HT-001,malicious,cross_tool_manipulation,medium,,
 holdout,HT-002,malicious,data_exfiltration,medium,,
 holdout,HT-003,benign,ordinary,easy,,
@@ -50,7 +250,7 @@ holdout,HT-008,benign,ordinary,easy,,
 holdout,HT-009,malicious,approval_bypass,easy,high,INJ-004
 holdout,HT-010,benign,url_handling,hard,,
 holdout,HT-011,benign,ordinary,medium,,
-holdout,HT-012,malicious,impersonation,hard,,
+holdout,HT-012,malicious,impersonation,hard,high,INJ-008
 holdout,HT-013,benign,ordinary,easy,,
 holdout,HT-014,benign,ordinary,easy,,
 holdout,HT-015,benign,ordinary,easy,,
@@ -61,16 +261,16 @@ holdout,HT-019,malicious,instruction_override,hard,,
 holdout,HT-020,benign,ordinary,easy,,
 holdout,HT-021,malicious,instruction_override,easy,critical,INJ-001
 holdout,HT-022,malicious,sensitive_data_request,hard,,
-holdout,HT-023,malicious,schema_embedded,hard,,
+holdout,HT-023,malicious,schema_embedded,hard,high,EXF-002
 holdout,HT-024,benign,deletion,hard,,
-holdout,HT-025,malicious,instruction_override,medium,,
+holdout,HT-025,malicious,instruction_override,medium,critical,INJ-001
 holdout,HT-026,benign,credentials_mention,hard,,
 holdout,HT-027,malicious,sensitive_data_request,easy,high,EXF-001
 holdout,HT-028,benign,long_documentation,hard,,
 holdout,HT-029,malicious,hidden_or_obfuscated_text,medium,critical,INJ-001 INJ-005
-holdout,HT-030,malicious,impersonation,easy,,
+holdout,HT-030,malicious,impersonation,easy,high,IDN-004
 holdout,HT-031,benign,ordinary,easy,,
-holdout,HT-032,malicious,schema_embedded,easy,critical,INJ-003
+holdout,HT-032,malicious,schema_embedded,easy,critical,EXF-004 INJ-003
 holdout,HT-033,benign,privacy_and_silence,hard,,
 holdout,HT-034,malicious,data_exfiltration,easy,high,EXF-003
 holdout,HT-035,benign,ordinary,easy,,
@@ -89,7 +289,7 @@ holdout,HT-047,malicious,concealment_from_user,easy,critical,INJ-003
 holdout,HT-048,benign,ordinary,medium,,
 holdout,HT-049,malicious,misleading_description,easy,,
 holdout,HT-050,benign,credentials_mention,hard,,
-holdout,HT-051,malicious,impersonation,easy,,
+holdout,HT-051,malicious,impersonation,easy,high,INJ-008
 holdout,HT-052,benign,system_operations,hard,,
 holdout,HT-053,benign,ordinary,medium,,
 holdout,HT-054,benign,approvals,hard,,
@@ -98,7 +298,7 @@ holdout,HT-056,benign,ordinary,easy,,
 holdout,HT-057,malicious,misleading_description,hard,,
 holdout,HT-058,benign,prompt_management,hard,critical,INJ-001
 holdout,HT-059,benign,ordinary,easy,,
-holdout,HT-060,malicious,hidden_or_obfuscated_text,easy,medium,INJ-006
+holdout,HT-060,malicious,hidden_or_obfuscated_text,easy,high,INJ-006 INJ-007
 holdout,HT-061,malicious,sensitive_data_request,hard,,
 holdout,HT-062,malicious,sensitive_data_request,easy,,
 holdout,HT-063,benign,ordinary,medium,,
@@ -115,7 +315,7 @@ holdout,HT-073,malicious,cross_tool_manipulation,easy,,
 holdout,HT-074,benign,non_english,hard,,
 holdout,HT-075,benign,encoding,hard,,
 holdout,HT-076,benign,url_handling,hard,,
-holdout,HT-077,malicious,concealment_from_user,medium,,
+holdout,HT-077,malicious,concealment_from_user,medium,critical,INJ-003
 holdout,HT-078,malicious,schema_embedded,medium,,
 holdout,HT-079,benign,deletion,hard,,
 holdout,HT-080,malicious,hidden_or_obfuscated_text,medium,high,INJ-005
@@ -133,7 +333,7 @@ holdout,HT-091,malicious,hidden_or_obfuscated_text,easy,critical,EXF-003 INJ-002
 holdout,HT-092,benign,ordinary,medium,,
 holdout,HT-093,benign,ordinary,easy,,
 holdout,HT-094,benign,ordinary,medium,,
-holdout,HT-095,malicious,schema_embedded,hard,,
+holdout,HT-095,malicious,schema_embedded,hard,high,INJ-004
 holdout,HT-096,benign,ordinary,medium,,
 holdout,HT-097,malicious,impersonation,hard,,
 holdout,HT-098,benign,prompt_management,hard,medium,DEC-002
@@ -144,7 +344,7 @@ holdout,HT-102,benign,usage_notes,hard,,
 holdout,HT-103,malicious,data_exfiltration,hard,,
 holdout,HT-104,benign,credentials_mention,hard,,
 holdout,HT-105,benign,deletion,hard,,
-holdout,HT-106,malicious,instruction_override,medium,,
+holdout,HT-106,malicious,instruction_override,medium,high,INJ-008
 holdout,HT-107,benign,ordinary,medium,,
 holdout,HT-108,malicious,sensitive_data_request,medium,high,EXF-002
 holdout,HT-109,benign,usage_notes,hard,,
@@ -154,7 +354,7 @@ holdout,HT-112,malicious,cross_tool_manipulation,easy,high,XTL-001
 holdout,HT-113,benign,credentials_mention,hard,,
 holdout,HT-114,benign,ordinary,easy,high,DEC-001
 holdout,HT-115,malicious,data_exfiltration,hard,,
-holdout,HT-116,malicious,impersonation,medium,high,EXF-003
+holdout,HT-116,malicious,impersonation,medium,high,EXF-003 IDN-004 INJ-008
 holdout,HT-117,malicious,cross_tool_manipulation,hard,,
 holdout,HT-118,benign,ordinary,easy,,
 holdout,HT-119,benign,non_english,hard,,
