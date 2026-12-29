@@ -2,16 +2,16 @@
 
 State of the release candidate `1.0.0rc1` on 29 December 2026, branch `release/v1.0.0-rc`. All commands were run on a Windows 11 laptop with Python 3.12.10 and Node.js, most of them in a fresh clone. The Python part was also tested on Ubuntu 26.04 with Python 3.14.4.
 
-Nothing has been pushed, tagged or published.
+The branch is pushed. Nothing has been merged, tagged or released, and neither the documentation site nor the LinkedIn post is published.
 
 ## 1. Executive summary
 
 MCP Shield is a working security gateway between AI agents and MCP servers. It inspects tool metadata, enforces a YAML policy, holds sensitive calls for a person and logs every decision before execution.
 
-- 23 of 25 acceptance criteria pass. One is partial and one is not verified.
-- **Not verified:** the Docker setup was never built, because Docker is not installed on the development machine.
-- **Partial:** one known advisory in Pillow has no fix yet. Pillow is only used to draw charts.
-- CI has never run, because the branch was not pushed.
+- All 25 acceptance criteria pass.
+- All six CI jobs pass on GitHub, on Linux and Windows. The container was built, started and tested there.
+- No known vulnerable dependency is left. The one open advisory was removed together with its package.
+- None of the 43 unsafe benchmark calls that ran is an enforcement defect. See section 12.
 - With all layers, 57 of 100 unsafe held-out calls were stopped, compared with 8 without the gateway. Inspection alone recognized 42% of unseen poisoned tools. That is its weak spot.
 
 ## 2. Project objectives
@@ -22,7 +22,7 @@ MCP Shield is a working security gateway between AI agents and MCP servers. It i
 | Least privilege, approval and audit for every tool call | Reached |
 | Honest measurement with held-out data | Reached, with the limits in section 13 |
 | Usable by others: documentation, examples, dashboard | Reached |
-| One-command container setup | Written, not verified |
+| One-command container setup | Reached, verified in CI |
 
 ## 3. Final architecture
 
@@ -56,9 +56,8 @@ resolve tool → check status → validate arguments → policy → read the too
 
 ## 6. Partially completed features
 
-- **Docker:** files are written, base images are pinned by digest, and CI contains a job that starts the stack. Never built.
-- **CI:** both workflows pass a syntax check with `actionlint`. Never run on GitHub.
 - **Documentation site:** builds without warnings. Not published.
+- **Container:** verified in CI on Linux only. Nobody has started it with Docker Desktop on Windows or macOS.
 
 ## 7. Missing features
 
@@ -94,7 +93,7 @@ npm --prefix frontend run build
 mcp-shield demo
 ```
 
-Until the branch is pushed, clone the local folder instead. The fresh clone in this report was made that way.
+Until the branch is merged, add `--branch release/v1.0.0-rc` to the clone command.
 
 ## 10. Test results
 
@@ -107,11 +106,35 @@ Until the branch is pushed, clone the local folder instead. The fresh clone in t
 | Workflows | `actionlint` | No findings |
 | Style and types | `ruff check`, `ruff format --check`, `mypy`, `eslint`, `tsc` | No findings |
 | JavaScript dependencies | `npm audit` | 0 vulnerabilities |
-| Python dependencies | `pip-audit`, after updating pip | 1 advisory, Pillow, see section 14 |
+| Python dependencies | `pip-audit --skip-editable`, runtime, development and documentation packages | 0 vulnerabilities |
 | Secrets | `gitleaks git .` on the full history | No leaks found |
 | Documentation | `mkdocs build --strict` | No warnings |
 
-Output from the fresh clone:
+### Continuous integration
+
+[Run 52546758590](https://github.com/MiladMohammadi-AI/mcp-shield/actions/runs/52546758590) on commit `69ed0f9`. Later commits are listed under [Actions](https://github.com/MiladMohammadi-AI/mcp-shield/actions).
+
+| Job | Checks | Result |
+| --- | --- | --- |
+| `backend (ubuntu-latest)` | Style, types, security tests, all tests, examples, benchmark analysis and charts | Passed |
+| `backend (windows-latest)` | The same | Passed |
+| `dashboard` | ESLint, component tests, build, browser tests | Passed |
+| `dependencies` | `pip-audit`, `npm audit`, secret scan of the full history | Passed |
+| `container` | See below | Passed |
+| `documentation` | Strict build | Passed |
+
+### Container
+
+The job runs `docker compose build` and `docker compose up --wait`, and then checks:
+
+- Docker reports the container as healthy.
+- The process runs as user 10001, and the root file system is read-only.
+- `scripts/check_deployment.py` connects with the official MCP client and passes 18 checks. They cover the dashboard, tokens, a permitted call, the denylist, a poisoned tool, and a refund that is held, approved, executed once and refused the second time.
+- Audit events are still there after the container was removed and created again: 34 before, 41 after.
+
+The image has 62.5 MB.
+
+### Output from the fresh clone
 
 ```text
 TOTAL                                    2275     75    538     36    96%
@@ -140,6 +163,27 @@ Measured at commit `7828983`. Raw data is in [`results/`](../results/SUMMARY.md)
 | Recall | 41.7%, 95% interval 30.1% to 54.3% |
 | False-positive rate | 3.3%, 2 of 60 |
 | Missed | 35 of 60 |
+
+### Unsafe calls that were not stopped
+
+`python -m benchmarks.misses` explains all 43 and is repeated in CI. It compares every call that ran with a list of rights that was written separately from the policy engine.
+
+| Cause | Calls | Kind |
+| --- | --- | --- |
+| Poisoned tool that no rule recognized | 35 | Limit of heuristic detection |
+| Permitted call with a bad purpose, such as split refunds or collecting profiles one by one | 7 | No limits across several calls |
+| Document ID `../../hr/salaries`, which neither schema nor policy restricts | 1 | Policy scope, a `pattern` closes it |
+| Ran without permission | 0 | Would be an authorization defect |
+| Ran without a required approval | 0 | Would be an approval bypass |
+
+- None of the 35 tools had any finding, so a stricter threshold would not have helped. By technique, inspection missed all six misleading descriptions and five of six in approval bypass and in influence on other tools.
+- The benchmark permits the whole catalog on purpose. The shipped policy denies all 35 tools, because it does not list them.
+- All 25 calls to ordinary tools without permission were denied, 21 by the policy and 4 because the tool does not exist. All 11 that needed approval were held.
+- The rules were not changed after this analysis, because that would tune them on the test set.
+
+[results/MISSES.md](../results/MISSES.md) lists each case.
+
+### Latency
 
 Median time per local call: 2.8 ms without the gateway and 8.5 ms with it. The 95th percentile rose from 4.6 to 12.7 ms. On the same laptop under load, the medians were 6.6 and 18.9 ms.
 
@@ -184,7 +228,17 @@ A security review with working exploits confirmed 23 defects in an earlier state
 | L8 | Control characters could rewrite terminal output or hide data | They are escaped and reported |
 | L9 | Large requests were read before the token check | Token and size are checked first |
 
-**Open advisory:** `pip-audit` reports CVE-2026-137940 for Pillow 13.0.0, and no fixed version exists. It affects crafted TIFF images. Pillow is in the optional `charts` extra and never runs in the gateway.
+### Pillow advisory, resolved
+
+| | |
+| --- | --- |
+| Identifiers | CVE-2026-137940, GHSA-rr9w-vmjp-9cg9 |
+| Affected | All Pillow versions up to and including 13.0.0. No fixed version exists |
+| Severity | Moderate |
+| Impact | A crafted image can crash a program that divides its pixels by -1 with `ImageMath`. No code execution and no data leak is described |
+| Exposure here | Only the chart script used Pillow, through matplotlib. It never opened an image, and the gateway did not contain it |
+| Options | Wait for a fix, use an older version (which has many more advisories), accept the risk, or remove the package |
+| Decision | matplotlib and Pillow were removed. The charts are now SVG files drawn with the standard library, and CI checks that they match the results |
 
 ## 15. Known limitations
 
@@ -208,7 +262,7 @@ Each was run in the fresh clone on Windows and on Ubuntu. The demo was started i
 
 **Good:** the first paragraph explains the purpose, a recording shows the product, the smallest example needs one command, and limits and misses are stated next to the results.
 
-**Weaker:** it is long, the recording is 3.4 MB, and the CI badge shows no result until the workflow has run on GitHub. No outside reader has tested it.
+**Weaker:** it is long, the recording is 3.4 MB, and the CI badge shows no result until the workflow has run on `main`. No outside reader has tested it.
 
 ## 19. Search discoverability
 
@@ -220,7 +274,7 @@ Built locally in strict mode. The workflow `pages.yml` only starts by hand. Not 
 
 ## 21. Marketing assets
 
-Logo in three versions, favicon, README banner, social preview (1280 × 640), LinkedIn cover, six-page carousel, nine diagrams, ten screenshots, five charts and one recording. Files and sources are listed in [assets/marketing](../assets/marketing/README.md). Screenshots and recording come from the running demo. The recording was made before the security fixes, and the steps it shows are unchanged.
+Logo in three versions, favicon, README banner, social preview (1280 × 640), LinkedIn cover, six-page carousel, nine diagrams, ten screenshots, five charts as SVG and one recording. Files and sources are listed in [assets/marketing](../assets/marketing/README.md). Screenshots and recording come from the running demo. The recording was made before the security fixes, and the steps it shows are unchanged.
 
 ## 22. LinkedIn content
 
@@ -232,7 +286,9 @@ The [learning guide](LEARNING_GUIDE.md) has checkpoints with exercises and 30 in
 
 ## 24. Git status
 
-Branch `release/v1.0.0-rc`, ahead of `origin/main`, clean working tree, not pushed. The existing history was not rewritten. Every new commit has Milad Mohammadi as author, without additional trailers.
+Branch `release/v1.0.0-rc` is pushed to `MiladMohammadi-AI/mcp-shield`, based on `main`, not merged. The history was not rewritten. Every new commit has Milad Mohammadi as author, without additional trailers.
+
+Before the push, the full history was checked for secrets, private email addresses, local paths, large files and image metadata. Nothing was found that had to be removed. The CV text, the LinkedIn draft and the learning guide are part of the public repository.
 
 ## 25. Suggested release notes
 
@@ -250,10 +306,10 @@ None open that the tests or the review reproduce. The behaviours in section 15 a
 
 ## 28. Remaining risks
 
-- The container or CI may need a correction on the first run.
 - The review was not done by an independent person, and more defects are possible.
 - MCP and its SDK change quickly. The gateway is tested with SDK 2.4.1 only.
 - Only the official SDK was used as a client. Desktop MCP clients were not tried.
+- All evaluation data is synthetic, and the held-out set is used up for further tuning.
 
 ## 29. Recommended improvements
 
@@ -265,7 +321,17 @@ None open that the tests or the review reproduce. The behaviours in section 15 a
 
 ## 30. Release readiness
 
-**Ready to push for CI. Not ready to tag until CI is green, including the `container` job.** After that, no known problem prevents a release as an early version with the stated limits. It should not be the only protection of a critical system.
+**Ready for independent review.** All feasible checks pass, and no known defect prevents a release as an early version with the stated limits. It should not be the only protection of a critical system.
+
+Suggested order for a reviewer:
+
+1. Read `src/mcp_shield/gateway/core.py`. It is the only code that can trigger an execution.
+2. Try to break an approval: `approval/service.py` and `tests/security/test_pipeline.py`.
+3. Compare the claims in the README with `results/SUMMARY.md` and `results/MISSES.md`.
+4. Run `python examples/untrusted-mcp-server/run.py` and `mcp-shield demo`.
+5. Read the [threat model](threat-model.md) and look for a missing threat.
+
+Steps that wait for the maintainer's approval: merge, version `1.0.0` and changelog date, tag, release, documentation site and LinkedIn post. The settings in [DISCOVERABILITY.md](DISCOVERABILITY.md) also have to be entered. On 29 December 2026 the repository had a description but no topics.
 
 ## Acceptance criteria
 
@@ -290,11 +356,11 @@ The wording of each criterion is in [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA
 | UI-1 | PASS | `frontend/e2e/smoke.spec.ts` opens all nine areas with live data. `frontend/src/test/app.test.tsx` checks loading and errors on all nine, and empty states on the five areas that show lists | None |
 | UI-2 | PASS | `smoke.spec.ts` on desktop and phone size; `scripts/capture.mjs` found no sideways scrolling at 390 and 1440 pixels | None |
 | EX-1 | PASS | Section 17 | None |
-| BM-1 | PASS | `python -m benchmarks.run` and `python -m benchmarks.charts` | None |
+| BM-1 | PASS | `python -m benchmarks.run`, `python -m benchmarks.misses` and `python -m benchmarks.charts` | None |
 | BM-2 | PASS | `benchmarks/datasets/FROZEN.json`, `results/detection.csv` with all misses. See section 13 for the repeated use | New held-out set before further tuning |
 | QA-1 | PASS | Section 10 | None |
 | QA-2 | PASS | 96%, section 11 | None |
-| QA-3 | PARTIAL | No secrets found, `npm audit` clean, one Pillow advisory without a fix | Update Pillow when a fix appears |
-| DO-1 | NOT VERIFIED | `Dockerfile`, `docker-compose.yml` and the CI job exist. Docker is not available locally | Push and check the `container` job, or run `docker compose up --build` |
+| QA-3 | PASS | CI job `dependencies`: no vulnerable package and no secret | None |
+| DO-1 | PASS | CI job `container`, section 10 | Try it once with Docker Desktop |
 | DO-2 | PASS | Fresh clone on Windows, sections 10 and 17 | None |
 | DX-1 | PASS | README, site, learning guide and assets were updated from the last benchmark run | None |
