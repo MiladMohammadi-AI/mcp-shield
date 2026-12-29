@@ -31,9 +31,7 @@ class InspectionEngine:
     def __init__(self, rules: Sequence[Rule] = RULES) -> None:
         self.rules = tuple(rules)
 
-    def inspect(
-        self, tool: ToolSpec, peers: Iterable[ToolSpec] = (), pinned: ToolSpec | None = None
-    ) -> list[Finding]:
+    def inspect(self, tool: ToolSpec, peers: Iterable[ToolSpec] = (), pinned: ToolSpec | None = None) -> list[Finding]:
         """Return all findings for one tool, most severe first."""
         try:
             fields = text_fields(tool)

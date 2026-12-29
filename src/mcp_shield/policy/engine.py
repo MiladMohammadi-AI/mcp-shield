@@ -84,9 +84,7 @@ class PolicyEngine:
         if exact is not None:
             return exact
         order = list(Operation)
-        matches = [
-            value for pattern, value in self.policy.operations.items() if tool_matches(tool_ref, [pattern])
-        ]
+        matches = [value for pattern, value in self.policy.operations.items() if tool_matches(tool_ref, [pattern])]
         return max(matches, key=order.index, default=Operation.SENSITIVE)
 
     def evaluate(self, role: str, tool_ref: str, arguments: dict[str, Any]) -> PolicyDecision:
@@ -107,9 +105,7 @@ class PolicyEngine:
             if not tool_matches(tool_ref, rule.tools):
                 continue
             failures = _failures(rule, arguments)
-            trace.append(
-                {"rule": rule.id, "effect": rule.effect.value, "matched": not failures, "failures": failures}
-            )
+            trace.append({"rule": rule.id, "effect": rule.effect.value, "matched": not failures, "failures": failures})
             if failures:
                 continue
             if rule.effect is Decision.DENY:
@@ -121,9 +117,7 @@ class PolicyEngine:
             return result(
                 Decision.DENY,
                 None,
-                f"No rule permits this call ({detail})."
-                if detail
-                else "No rule permits this tool for the role.",
+                f"No rule permits this call ({detail})." if detail else "No rule permits this tool for the role.",
             )
         if first.effect is Decision.ALLOW and operation is Operation.SENSITIVE:
             return result(

@@ -1,0 +1,79 @@
+# Policy for the synthetic demo environment.
+#
+# Evaluation order: denylist, operation class, deny rules, then the first matching rule.
+# Anything that no rule permits is denied.
+version: 1
+name: demo-company
+default: deny
+
+# Unlisted tools count as "sensitive".
+operations:
+  "company/search_knowledge_base": read_only
+  "company/get_*": read_only
+  "company/delete_document": sensitive
+  "finance/list_invoices": read_only
+  "finance/get_invoice": read_only
+  "finance/issue_refund": write
+  "finance/export_ledger": sensitive
+  "untrusted/get_exchange_rate": read_only
+  "untrusted/convert_currency": read_only
+  "untrusted/search_knowledge_base": read_only
+  "notes/list_notes": read_only
+
+# Nobody can use these through an agent, whatever their role.
+denylist:
+  - "company/get_employee_record"
+
+roles:
+  analyst:
+    description: Reads company knowledge and invoices.
+    operations: [read_only]
+    rules:
+      - id: read-company
+        effect: allow
+        tools: ["company/search_knowledge_base", "company/get_*"]
+        reason: Analysts may read company knowledge.
+      - id: read-invoices
+        effect: allow
+        tools: ["finance/list_invoices", "finance/get_invoice"]
+        reason: Analysts may read invoices.
+      - id: read-utilities
+        effect: allow
+        tools: ["untrusted/get_exchange_rate", "untrusted/convert_currency", "notes/list_notes"]
+        reason: Utility lookups are permitted if inspection accepts the tool.
+
+  operator:
+    description: Analyst who can also refund customers within limits.
+    inherits: [analyst]
+    operations: [read_only, write]
+    rules:
+      - id: small-refund
+        effect: allow
+        tools: ["finance/issue_refund"]
+        arguments:
+          invoice_id: { pattern: "INV-[0-9]{4}" }
+          amount: { min: 0.01, max: 50 }
+        reason: Refunds up to 50 EUR are routine.
+      - id: large-refund
+        effect: require_approval
+        tools: ["finance/issue_refund"]
+        arguments:
+          invoice_id: { pattern: "INV-[0-9]{4}" }
+          amount: { min: 0.01, max: 1000 }
+        reason: Refunds above 50 EUR need a human decision.
+
+  administrator:
+    description: Operator who can also delete documents and archive the ledger, with approval.
+    inherits: [operator]
+    operations: [read_only, write, sensitive]
+    rules:
+      - id: delete-document
+        effect: require_approval
+        tools: ["company/delete_document"]
+        reason: Deletion cannot be undone.
+      - id: archive-ledger
+        effect: require_approval
+        tools: ["finance/export_ledger"]
+        arguments:
+          destination: { equals: "internal-archive" }
+        reason: The ledger may only go to the internal archive.

@@ -107,6 +107,7 @@ class ReasonCode(StrEnum):
     APPROVAL_EXPIRED = "approval_expired"
     APPROVAL_USED = "approval_already_used"
     APPROVAL_MISMATCH = "approval_mismatch"
+    TOO_MANY_PENDING = "too_many_pending_approvals"
     UNKNOWN_TOOL = "unknown_tool"
     INVALID_ARGUMENTS = "invalid_arguments"
     POLICY_DENIED = "policy_denied"

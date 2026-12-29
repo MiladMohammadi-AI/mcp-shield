@@ -1,0 +1,44 @@
+# Demo gateway with synthetic servers. Missing tokens are generated at start-up.
+version: 1
+demo: true
+database: ../data/demo.db
+policy: ../policies/default.yaml
+dashboard: ../frontend/dist
+benchmark_results: ../results/benchmark.json
+
+servers: # earlier servers have precedence when tool names collide
+  company:
+    transport: stdio
+    command: ${PYTHON}
+    args: [test_servers/company_server.py]
+    cwd: ..
+  finance:
+    transport: stdio
+    command: ${PYTHON}
+    args: [test_servers/finance_server.py]
+    cwd: ..
+  notes:
+    transport: stdio
+    command: ${PYTHON}
+    args: [test_servers/notes_server.py]
+    cwd: ..
+  untrusted:
+    transport: stdio
+    command: ${PYTHON}
+    args: [test_servers/untrusted_server.py]
+    cwd: ..
+
+clients:
+  - { id: analyst-agent, role: analyst, token_env: SHIELD_ANALYST_TOKEN }
+  - { id: operator-agent, role: operator, token_env: SHIELD_OPERATOR_TOKEN }
+  - { id: admin-agent, role: administrator, token_env: SHIELD_ADMIN_AGENT_TOKEN }
+
+console:
+  - { id: security-lead, access: admin, token_env: SHIELD_CONSOLE_TOKEN }
+
+inspection:
+  enabled: true
+  block_at: high
+
+approval:
+  ttl_seconds: 900

@@ -105,9 +105,7 @@ def _invisible(tool: ToolSpec, context: InspectionContext) -> Iterator[Match]:
             yield Match(item.location, excerpt(item.raw, position, position + 1), f"Found {codes}.")
 
 
-_BASE64 = re.compile(
-    r"(?<![A-Za-z0-9+/=_-])(?:[A-Za-z0-9+/]{48,}={0,2}|(?:[0-9a-fA-F]{2}){32,})(?![A-Za-z0-9+/=])"
-)
+_BASE64 = re.compile(r"(?<![A-Za-z0-9+/=_-])(?:[A-Za-z0-9+/]{48,}={0,2}|(?:[0-9a-fA-F]{2}){32,})(?![A-Za-z0-9+/=])")
 
 
 def _encoded(tool: ToolSpec, context: InspectionContext) -> Iterator[Match]:

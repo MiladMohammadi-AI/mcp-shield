@@ -11,10 +11,7 @@ from mcp_shield.yaml_loader import ConfigurationError, load_yaml_mapping
 
 
 def describe_errors(error: ValidationError) -> list[str]:
-    return [
-        f"{'.'.join(str(part) for part in item['loc']) or 'document'}: {item['msg']}"
-        for item in error.errors()
-    ]
+    return [f"{'.'.join(str(part) for part in item['loc']) or 'document'}: {item['msg']}" for item in error.errors()]
 
 
 def parse_policy(text: str, source: str = "policy") -> Policy:
