@@ -9,8 +9,8 @@ State on 29 December 2026. None of them guarantees a search position or traffic.
 | Topics | `mcp` `model-context-protocol` `mcp-security` `ai-agents` `ai-security` `agent-security` `cybersecurity` `prompt-injection` `tool-poisoning` `access-control` `security-gateway` `human-in-the-loop` `llm-security` `python` `fastapi` `docker` `devsecops` |
 | Social preview | To do by hand, GitHub has no API for it: upload `assets/marketing/social-preview.png` under Settings, General |
 | About section | To do by hand: show releases, hide packages while they are empty |
-| Security | Private vulnerability reporting, since SECURITY.md links to it. Secret scanning with push protection. To do: Dependabot alerts |
-| Branch protection | To do: require the CI jobs for `main` |
+| Security | Private vulnerability reporting, since SECURITY.md links to it. Secret scanning with push protection. Dependabot alerts |
+| Branch protection | The six CI jobs are required for `main`. Force pushes and deletion are blocked. Administrators can bypass the CI rule |
 
 ## Pages that answer search questions
 
