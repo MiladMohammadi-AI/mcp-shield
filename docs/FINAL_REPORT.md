@@ -296,6 +296,22 @@ The release candidate was merged into `main` with [pull request 1](https://githu
 
 Before the push, the full history was checked for secrets, private email addresses, local paths, large files and image metadata. Nothing was found that had to be removed. The CV text, the LinkedIn draft and the learning guide are part of the public repository.
 
+### Release
+
+| Step | Evidence |
+| --- | --- |
+| Release change | [Pull request 12](https://github.com/MiladMohammadi-AI/mcp-shield/pull/12) |
+| CI on the released commit `c39ffee` | [Run 52558350420](https://github.com/MiladMohammadi-AI/mcp-shield/actions/runs/52558350420), all six jobs passed before the tag was created |
+| Tag and release | [v1.0.0](https://github.com/MiladMohammadi-AI/mcp-shield/releases/tag/v1.0.0), 29 December 2026 |
+| Website | [Run 52558891041](https://github.com/MiladMohammadi-AI/mcp-shield/actions/runs/52558891041) |
+
+After publication, the public pages were checked without a login:
+
+- All 25 pages of the website and all their internal links, anchors and images load.
+- All 81 links that lead elsewhere from the website, the README and the release page respond.
+- The install commands were run in a fresh clone of the tag on Windows. Version 1.0.0 starts, the smallest example passes and the demo serves the dashboard.
+- One mistake was found: the architecture page of the tagged version lacks the system diagram, so it shows eight diagrams and not nine. It is corrected on `main` and on the website.
+
 ## 25. Release notes
 
 See [release-notes-v1.0.0.md](release-notes-v1.0.0.md). The [release checklist](RELEASE_CHECKLIST.md) shows what is done and what is still open.
