@@ -2,7 +2,7 @@
 
 State of the release candidate `1.0.0rc1` on 29 December 2026, branch `release/v1.0.0-rc`. All commands were run on a Windows 11 laptop with Python 3.12.10 and Node.js, most of them in a fresh clone. The Python part was also tested on Ubuntu 26.04 with Python 3.14.4.
 
-The branch is pushed. Nothing has been merged, tagged or released, and neither the documentation site nor the LinkedIn post is published.
+The branch is proposed in [pull request 1](https://github.com/MiladMohammadi-AI/mcp-shield/pull/1). Nothing has been tagged or released, and neither the documentation site nor the LinkedIn post is published.
 
 ## 1. Executive summary
 
@@ -287,7 +287,7 @@ The [learning guide](LEARNING_GUIDE.md) has checkpoints with exercises and 30 in
 
 ## 24. Git status
 
-Branch `release/v1.0.0-rc` is pushed to `MiladMohammadi-AI/mcp-shield`, based on `main`, not merged. The history was not rewritten. Every new commit has Milad Mohammadi as author, without additional trailers.
+Branch `release/v1.0.0-rc` is proposed for `main` in [pull request 1](https://github.com/MiladMohammadi-AI/mcp-shield/pull/1). The history was not rewritten. Every new commit has Milad Mohammadi as author, without additional trailers.
 
 Before the push, the full history was checked for secrets, private email addresses, local paths, large files and image metadata. Nothing was found that had to be removed. The CV text, the LinkedIn draft and the learning guide are part of the public repository.
 
@@ -319,6 +319,8 @@ None open that the tests or the review reproduce. The behaviours in section 15 a
 3. OAuth for HTTP clients.
 4. An evaluation set written by someone else, and a test with a real model as the agent.
 5. An audit log that shows later changes.
+
+Issues [#2](https://github.com/MiladMohammadi-AI/mcp-shield/issues/2) to [#7](https://github.com/MiladMohammadi-AI/mcp-shield/issues/7) describe the follow-up work with completion criteria.
 
 ## 30. Release readiness
 

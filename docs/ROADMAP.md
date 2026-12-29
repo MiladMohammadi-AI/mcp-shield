@@ -18,9 +18,10 @@ Status and acceptance criteria are kept in the `docs` directory of the repositor
 
 Candidates, not commitments:
 
-- Tool *result* inspection. Today only metadata and arguments are inspected.
+- Tool *result* inspection. Today only metadata and arguments are inspected. ([#2](https://github.com/MiladMohammadi-AI/mcp-shield/issues/2))
 - Proxying MCP resources and prompts under policy. Today they are not exposed at all.
-- OAuth 2.1 token verification for HTTP clients in place of static bearer tokens.
-- Tamper-evident audit storage or streaming to an external log system.
-- A pluggable semantic classifier alongside the pattern rules.
-- Per-client rate limits and budget rules, which address slow in-policy abuse.
+- OAuth 2.1 token verification for HTTP clients in place of static bearer tokens. Expiry and revocation come first. ([#6](https://github.com/MiladMohammadi-AI/mcp-shield/issues/6))
+- Tamper-evident audit storage or streaming to an external log system. ([#5](https://github.com/MiladMohammadi-AI/mcp-shield/issues/5))
+- A pluggable semantic classifier alongside the pattern rules, measured on a new held-out set. ([#3](https://github.com/MiladMohammadi-AI/mcp-shield/issues/3))
+- Per-client rate limits and budget rules, which address slow in-policy abuse. ([#4](https://github.com/MiladMohammadi-AI/mcp-shield/issues/4))
+- An independent security review. ([#7](https://github.com/MiladMohammadi-AI/mcp-shield/issues/7))
