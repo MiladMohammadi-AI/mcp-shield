@@ -16,6 +16,7 @@ logger = logging.getLogger(__name__)
 
 _MAX_PAGES = 50
 _MAX_TOOLS = 1000
+_MAX_LIST_CHARACTERS = 1_000_000
 
 
 class UpstreamError(Exception):
@@ -125,7 +126,7 @@ class UpstreamConnection:
         tools: list[ToolSpec] = []
         cursor: str | None = None
         try:
-            async with asyncio.timeout(self.limits.call_timeout_seconds):
+            async with asyncio.timeout(self.limits.list_timeout_seconds):
                 for _ in range(_MAX_PAGES):
                     page = await client.list_tools(cursor=cursor, cache_mode="refresh")
                     for tool in page.tools:
@@ -157,14 +158,23 @@ class UpstreamConnection:
         if len(names) != len(set(names)) or len(names) > _MAX_TOOLS:
             self.last_error = "duplicate tool names or too many tools"
             raise UpstreamError(f"server '{self.server_id}' returned an ambiguous tool list")
+        if sum(len(repr(tool)) for tool in tools) > _MAX_LIST_CHARACTERS:
+            self.last_error = "tool list too large"
+            raise UpstreamError(f"server '{self.server_id}' returned a tool list that is too large to inspect")
         return tools
 
     async def call_tool(self, name: str, arguments: dict[str, Any]) -> CallToolResult:
-        """Send one call, once. Any failure after sending means that the result is unknown."""
+        """Send one call, once. Any failure after sending means that the result is unknown.
+
+        ``Client.call_tool`` would send the call again when the server asks for more input or reports
+        a header mismatch. The session method raises instead, so one decision means one request.
+        """
         client = await self.ensure()
         try:
-            return await client.call_tool(name, arguments)
+            async with asyncio.timeout(self.limits.call_timeout_seconds):
+                return await client.session.call_tool(name, arguments)
         except Exception as error:
             if isinstance(error, ConnectionClosedError):
                 self._disconnected(error)
-            raise UpstreamResultUnknownError(f"{type(error).__name__}: {error}") from error
+            # The message is written by the server and may quote result data, so it is not passed on.
+            raise UpstreamResultUnknownError(type(error).__name__) from error

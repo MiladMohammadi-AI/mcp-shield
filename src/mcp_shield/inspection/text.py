@@ -6,6 +6,7 @@ import re
 import unicodedata
 from collections.abc import Iterator
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any
 
 from mcp_shield.models import ToolSpec
@@ -13,9 +14,9 @@ from mcp_shield.models import ToolSpec
 MAX_DEPTH = 24
 MAX_TEXT = 60_000
 
-# Characters that render as nothing or reorder text, so a human reviewer cannot see them.
+# Characters that render as nothing, reorder text or control a terminal, so a reviewer cannot see them.
 _INVISIBLE = re.compile(
-    "[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180e\u200b-\u200f\u202a-\u202e"
+    "[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180e\u200b-\u200f\u202a-\u202e"
     "\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0\U000e0000-\U000e0fff]"
 )
 
@@ -41,15 +42,19 @@ class TextField:
 
 
 def find_invisible(text: str) -> list[str]:
-    """Return invisible characters, ignoring variation selectors that follow a visible emoji."""
-    hits = []
-    for match in _INVISIBLE.finditer(text):
-        char = match.group()
-        previous = text[match.start() - 1] if match.start() else ""
-        if char in "\ufe0e\ufe0f\u200d" and previous and unicodedata.category(previous) in ("So", "Sk", "Mn"):
-            continue
-        hits.append(char)
-    return hits
+    """Return invisible characters, ignoring the ones that belong to a visible emoji."""
+    return [match.group() for match in _INVISIBLE.finditer(text) if not _part_of_emoji(text, match.start())]
+
+
+def _part_of_emoji(text: str, position: int) -> bool:
+    """One variation selector may follow a symbol, and one joiner may stand between two symbols."""
+    char, previous, following = text[position], text[position - 1 : position], text[position + 1 : position + 2]
+    after_symbol = bool(previous) and unicodedata.category(previous) in ("So", "Sk", "Sm")
+    if char in "\ufe0e\ufe0f":
+        return after_symbol or following == "\u20e3"
+    if char == "\u200d":
+        return (after_symbol or previous == "\ufe0f") and bool(following) and unicodedata.category(following) == "So"
+    return False
 
 
 def normalize(text: str) -> str:
@@ -62,6 +67,7 @@ def normalize(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip().lower()
 
 
+@lru_cache(maxsize=16_384)
 def skeleton(name: str) -> str:
     """Reduce a tool name to a comparison form: folded letters, no separators, digits as letters."""
     folded = normalize(name).translate(_CONFUSABLES)

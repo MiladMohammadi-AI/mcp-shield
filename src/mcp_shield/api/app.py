@@ -37,6 +37,8 @@ from mcp_shield.yaml_loader import ConfigurationError
 logger = logging.getLogger(__name__)
 
 _ACCESS_ORDER = list(ConsoleAccess)
+MAX_BODY = 1_000_000
+MAX_DRAFT = 50_000
 
 
 def require(access: ConsoleAccess) -> Callable[[Request], ConsoleUser]:
@@ -57,6 +59,23 @@ def require(access: ConsoleAccess) -> Callable[[Request], ConsoleUser]:
 Viewer = Annotated[ConsoleUser, Depends(require(ConsoleAccess.VIEWER))]
 Reviewer = Annotated[ConsoleUser, Depends(require(ConsoleAccess.REVIEWER))]
 Admin = Annotated[ConsoleUser, Depends(require(ConsoleAccess.ADMIN))]
+
+
+def refuse_early(request: Request) -> Response | None:
+    """Check the token and the announced size. FastAPI alone would read the whole body first."""
+    path = request.url.path
+    if path.startswith("/api/") and path != "/api/health":
+        table: TokenTable[ConsoleUser] = request.app.state.console_tokens
+        if table.lookup(request.headers.get("authorization")) is None:
+            return JSONResponse(
+                {"detail": "A valid console token is required."}, 401, headers={"WWW-Authenticate": "Bearer"}
+            )
+    if "transfer-encoding" in request.headers:
+        return JSONResponse({"detail": "Send a Content-Length instead of a chunked body."}, 411)
+    size = request.headers.get("content-length", "0")
+    if not size.isdecimal() or int(size) > MAX_BODY:
+        return JSONResponse({"detail": f"The request is larger than {MAX_BODY} bytes."}, 413)
+    return None
 
 
 class AuditPage(AuditFilter):
@@ -81,14 +100,14 @@ class TrustBody(Body):
 
 
 class PolicyBody(Body):
-    text: str = Field(max_length=200_000)
+    text: str = Field(max_length=MAX_DRAFT)
 
 
 class SimulationBody(Body):
     role: str = Field(max_length=100)
     tool_ref: str = Field(max_length=300)
     arguments: dict[str, Any] = Field(default_factory=dict)
-    text: str | None = Field(default=None, max_length=200_000)
+    text: str | None = Field(default=None, max_length=MAX_DRAFT)
     """Policy draft to evaluate. The running policy is used when it is missing."""
 
 
@@ -176,8 +195,9 @@ def create_app(config: ShieldConfig, *, seed: bool = False) -> FastAPI:
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=config.http.allowed_hosts)
 
     @app.middleware("http")
-    async def security_headers(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
-        response = await call_next(request)
+    async def guard(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
+        """Refuse a request before its body is read, and set security headers on every answer."""
+        response = refuse_early(request) or await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
@@ -264,7 +284,7 @@ def create_app(config: ShieldConfig, *, seed: bool = False) -> FastAPI:
         """Discover the tools of all servers again."""
         return {"errors": await gateway.registry.refresh_all(), "tools": len(gateway.registry.records())}
 
-    @app.post("/api/tools/{server}/{tool}/trust")
+    @app.post("/api/tools/{server}/{tool:path}/trust")
     async def trust(server: str, tool: str, body: TrustBody, user: Reviewer) -> dict[str, Any]:
         """Accept one exact tool definition, including its findings."""
         try:
@@ -364,7 +384,7 @@ def create_app(config: ShieldConfig, *, seed: bool = False) -> FastAPI:
         }
 
     @app.post("/api/policy/validate")
-    def validate(body: PolicyBody, user: Viewer) -> dict[str, Any]:
+    def validate(body: PolicyBody, user: Reviewer) -> dict[str, Any]:
         """Check a draft. Nothing is saved: the policy file is the only source of truth."""
         try:
             draft = parse_policy(body.text, "draft")
@@ -374,7 +394,9 @@ def create_app(config: ShieldConfig, *, seed: bool = False) -> FastAPI:
 
     @app.post("/api/policy/simulate")
     def simulate(body: SimulationBody, user: Viewer) -> dict[str, Any]:
-        """Evaluate a call against the running policy or a draft, without executing anything."""
+        """Evaluate a call against the running policy, or a reviewer's draft, without executing anything."""
+        if body.text and user.access is ConsoleAccess.VIEWER:
+            raise HTTPException(403, "Testing a draft needs 'reviewer' access.")
         try:
             engine = PolicyEngine(parse_policy(body.text, "draft")) if body.text else gateway.policy_engine
         except ConfigurationError as error:
@@ -428,17 +450,15 @@ def create_app(config: ShieldConfig, *, seed: bool = False) -> FastAPI:
     dashboard = config.dashboard
     if dashboard is not None and (dashboard / "index.html").exists():
         app.mount("/assets", StaticFiles(directory=dashboard / "assets"), name="assets")
-        root = dashboard.resolve()
+        # Collected once: a request can only name a known file and never reaches the file system.
+        files = {item.relative_to(dashboard).as_posix(): item for item in dashboard.rglob("*") if item.is_file()}
 
         @app.get("/{path:path}", include_in_schema=False)
         def page(path: str) -> Response:
             """Serve a dashboard file, or the application shell for client-side routes."""
             if path.startswith("api/"):
                 return JSONResponse({"detail": "Not found"}, 404)
-            candidate = (root / path).resolve()
-            if path and candidate.is_relative_to(root) and candidate.is_file():
-                return FileResponse(candidate)
-            return FileResponse(root / "index.html")
+            return FileResponse(files.get(path, dashboard / "index.html"))
 
     else:
 

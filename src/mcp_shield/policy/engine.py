@@ -14,15 +14,23 @@ Order of evaluation, each step final when it applies:
 from __future__ import annotations
 
 import math
-import re
 from collections.abc import Iterable
 from fnmatch import fnmatchcase
 from typing import Any
 
 from mcp_shield.models import Decision
+from mcp_shield.patterns import Deadline, PatternError, matches
 from mcp_shield.policy.models import ArgumentRule, Operation, Policy, PolicyDecision, PolicyRule
 
 _MAX_PATTERN_INPUT = 4096
+_MAX_SECONDS = 0.5
+
+
+class Unclear(str):
+    """A condition that could not be evaluated, for example because the value has another type.
+
+    Permitting rules treat it as not met. Deny rules treat it as met, so neither fails open.
+    """
 
 
 def tool_matches(tool_ref: str, patterns: Iterable[str]) -> bool:
@@ -41,7 +49,7 @@ def _same(left: Any, right: Any) -> bool:
     return isinstance(left, bool) == isinstance(right, bool) and bool(left == right)
 
 
-def check_argument(rule: ArgumentRule, present: bool, value: Any) -> str | None:
+def check_argument(rule: ArgumentRule, present: bool, value: Any, deadline: Deadline | None = None) -> str | None:
     """Return why the argument fails the rule, or None when it passes."""
     if not present:
         return None if rule.optional else "argument is missing"
@@ -51,27 +59,35 @@ def check_argument(rule: ArgumentRule, present: bool, value: Any) -> str | None:
         return f"must be one of {rule.one_of}"
     if rule.min is not None or rule.max is not None:
         if isinstance(value, bool) or not isinstance(value, int | float) or not math.isfinite(value):
-            return "must be a finite number"
+            return Unclear("must be a finite number")
         if rule.min is not None and value < rule.min:
             return f"must be at least {rule.min:g}"
         if rule.max is not None and value > rule.max:
             return f"must be at most {rule.max:g}"
-    if rule.max_length is not None and (not isinstance(value, str | list) or len(value) > rule.max_length):
-        return f"must be text or a list of at most {rule.max_length} items"
+    if rule.max_length is not None:
+        if not isinstance(value, str | list):
+            return Unclear("must be text or a list")
+        if len(value) > rule.max_length:
+            return f"must have at most {rule.max_length} items"
     if rule.pattern is not None:
         if not isinstance(value, str) or len(value) > _MAX_PATTERN_INPUT:
-            return "must be text of a supported length"
-        if re.fullmatch(rule.pattern, value) is None:
-            return f"must match {rule.pattern}"
+            return Unclear("must be text of a supported length")
+        try:
+            if not matches(rule.pattern, value, deadline or Deadline(_MAX_SECONDS), full=True):
+                return f"must match {rule.pattern}"
+        except PatternError as error:
+            return Unclear(str(error))
     return None
 
 
-def _failures(rule: PolicyRule, arguments: dict[str, Any]) -> list[str]:
-    return [
-        f"{name}: {problem}"
-        for name, condition in rule.arguments.items()
-        if (problem := check_argument(condition, name in arguments, arguments.get(name))) is not None
-    ]
+def _failures(rule: PolicyRule, arguments: dict[str, Any], deadline: Deadline) -> list[str]:
+    failures = []
+    for name, condition in rule.arguments.items():
+        problem = check_argument(condition, name in arguments, arguments.get(name), deadline)
+        if problem is None or (rule.effect is Decision.DENY and isinstance(problem, Unclear)):
+            continue
+        failures.append(f"{name}: {problem}")
+    return failures
 
 
 class PolicyEngine:
@@ -100,11 +116,12 @@ class PolicyEngine:
         if blocked is not None:
             return result(Decision.DENY, blocked[0], blocked[1])
 
+        deadline = Deadline(_MAX_SECONDS)
         first: PolicyRule | None = None
         for rule in self.policy.effective_rules(role):
             if not tool_matches(tool_ref, rule.tools):
                 continue
-            failures = _failures(rule, arguments)
+            failures = _failures(rule, arguments, deadline)
             trace.append({"rule": rule.id, "effect": rule.effect.value, "matched": not failures, "failures": failures})
             if failures:
                 continue

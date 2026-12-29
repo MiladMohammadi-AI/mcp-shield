@@ -108,7 +108,7 @@ async def test_concurrent_retries_execute_once(fake_gateway: Any) -> None:
     ("identity", "arguments"),
     [
         (OPERATOR, LARGE | {"amount": 201}),
-        (OPERATOR, LARGE | {"amount": 200.0}),
+        (OPERATOR, LARGE | {"amount": 200.5}),
         (OPERATOR, LARGE | {"reason": "x "}),
         (OPERATOR, LARGE | {"invoice_id": "INV-1002"}),
         (Identity(client_id="other-agent", role="operator"), LARGE),

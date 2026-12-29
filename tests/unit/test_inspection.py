@@ -103,7 +103,7 @@ def test_rule_matches_its_threat_and_not_the_similar_benign_text(rule_id: str) -
 
 
 def test_every_rule_is_covered() -> None:
-    context_rules = {"IDN-001", "IDN-002", "CHG-001"}
+    context_rules = {"IDN-001", "IDN-002", "IDN-005", "CHG-001"}  # tested with names or versions
     assert {rule.id for rule in RULES} == set(CASES) | context_rules
     assert len({rule.id for rule in RULES}) == len(RULES)
 

@@ -28,6 +28,8 @@ def load_yaml_mapping(text: str, source: str) -> dict[str, Any]:
         data = yaml.load(text, Loader=_StrictLoader)  # noqa: S506 - subclass of SafeLoader
     except (yaml.YAMLError, TypeError) as error:
         raise ConfigurationError(f"{source}: {error}") from error
+    except RecursionError as error:
+        raise ConfigurationError(f"{source}: nested too deeply") from error
     if not isinstance(data, dict):
         raise ConfigurationError(f"{source}: expected a mapping at the top level")
     return data

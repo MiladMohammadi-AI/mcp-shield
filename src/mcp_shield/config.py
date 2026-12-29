@@ -69,6 +69,7 @@ class ApprovalConfig(Strict):
 
 class LimitsConfig(Strict):
     connect_timeout_seconds: float = Field(default=20, gt=0)
+    list_timeout_seconds: float = Field(default=10, gt=0)
     call_timeout_seconds: float = Field(default=30, gt=0)
     max_argument_bytes: int = Field(default=65_536, ge=256)
 
@@ -172,13 +173,17 @@ def load_config(path: Path) -> ShieldConfig:
                 }
             )
         else:
-            servers[server_id] = server
+            servers[server_id] = server.model_copy(update={"url": expand(server.url, os.environ)})
+
+    def locate(value: Path) -> Path:
+        return (base / expand(str(value), os.environ)).resolve()
+
     return config.model_copy(
         update={
-            "database": (base / config.database).resolve(),
-            "policy": (base / config.policy).resolve(),
+            "database": locate(config.database),
+            "policy": locate(config.policy),
             "servers": servers,
-            "dashboard": (base / config.dashboard).resolve() if config.dashboard else None,
-            "benchmark_results": (base / config.benchmark_results).resolve() if config.benchmark_results else None,
+            "dashboard": locate(config.dashboard) if config.dashboard else None,
+            "benchmark_results": locate(config.benchmark_results) if config.benchmark_results else None,
         }
     )

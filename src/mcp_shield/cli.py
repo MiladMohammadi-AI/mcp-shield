@@ -51,14 +51,20 @@ async def _stdio(config: ShieldConfig, client_id: str) -> int:
     return 0
 
 
+def _printable(text: str) -> str:
+    """Escape control characters, so that a server cannot rewrite the terminal output about itself."""
+    return "".join(char if char.isprintable() else f"\\u{{{ord(char):x}}}" for char in text)
+
+
 async def _inspect(config: ShieldConfig) -> int:
     """Scan all configured servers without touching the stored trust decisions."""
     async with ShieldGateway(config.model_copy(update={"database": Path(":memory:")})) as gateway:
         records = gateway.registry.records()
         for record in records:
-            print(f"{record.status.value:<10} {record.spec.ref}")
+            print(f"{record.status.value:<10} {_printable(record.spec.ref)}")
             for finding in record.findings:
-                print(f"    {finding.severity.value:<13} {finding.rule_id}  {finding.location}: {finding.evidence}")
+                place, evidence = _printable(finding.location), _printable(finding.evidence)
+                print(f"    {finding.severity.value:<13} {finding.rule_id}  {place}: {evidence}")
         offline = [server_id for server_id, item in gateway.connections.items() if not item.connected]
     for server_id in offline:
         print(f"offline    {server_id}")

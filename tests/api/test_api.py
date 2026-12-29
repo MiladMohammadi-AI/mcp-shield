@@ -86,14 +86,16 @@ def test_access_control(client: TestClient, tokens: dict[str, str]) -> None:
 
 
 @pytest.mark.security
-def test_headers_hosts_and_paths(client: TestClient) -> None:
+def test_headers_hosts_and_paths(client: TestClient, tokens: dict[str, str]) -> None:
     response = client.get("/")
     assert "frame-ancestors 'none'" in response.headers["content-security-policy"]
     assert response.headers["x-content-type-options"] == "nosniff"
     assert client.get("/", headers={"Host": "attacker.example"}).status_code == 400
     assert "shell" in client.get("/approvals").text
     assert client.get("/assets/app.js").text == "1"
-    assert client.get("/api/nothing").status_code == 404
+    assert client.get("/api/nothing").status_code == 401
+    known = {"Authorization": f"Bearer {tokens['VIEWER']}"}
+    assert client.get("/api/nothing", headers=known).status_code == 404
     for path in ("/..%2fsecret.txt", "/%2e%2e/secret.txt", "/..%5csecret.txt"):
         assert "outside" not in client.get(path).text
 

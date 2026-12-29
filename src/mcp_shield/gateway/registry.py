@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import logging
 import time
+from collections import defaultdict
 from enum import StrEnum
 
 from pydantic import BaseModel
@@ -16,11 +18,14 @@ from mcp_shield.database import Database
 from mcp_shield.gateway.upstream import UpstreamConnection, UpstreamError
 from mcp_shield.hashing import tool_fingerprint
 from mcp_shield.inspection import InspectionEngine, highest_severity
+from mcp_shield.inspection.text import skeleton
 from mcp_shield.models import Finding, ToolSpec
 
 logger = logging.getLogger(__name__)
 
 FIRST_USE = "first-use"
+_PINS = "tool_pins"
+_RETRY_SECONDS = 5.0
 
 
 class ToolStatus(StrEnum):
@@ -69,6 +74,9 @@ class ToolRegistry:
         self._announced: dict[str, tuple[str, ToolStatus]] = {}
         # One refresh per server at a time, so an older answer can never replace a newer one.
         self._locks = {server_id: asyncio.Lock() for server_id in connections}
+        self._shared: dict[str, asyncio.Task[None]] = {}
+        self._failed_at: dict[str, float] = {}
+        self._pin_revision = database.revision(_PINS)
 
     # --- lookup ---------------------------------------------------------------------------------
 
@@ -95,19 +103,61 @@ class ToolRegistry:
         try:
             specs = await connection.list_tools()
         except UpstreamError:
-            if self._specs.pop(server_id, None) is not None or was_connected or not self._records:
-                self._server_event(EventType.SERVER_FAILED, server_id, {"error": connection.last_error})
+            self._failed_at[server_id] = time.monotonic()
+            known = server_id in self._specs
+            self._drop(server_id)
+            if known or was_connected or not self._records:
+                # Only the kind of error is stored: its text is written by the server.
+                kind = (connection.last_error or "").partition(":")[0]
+                self._server_event(EventType.SERVER_FAILED, server_id, {"error": kind})
             self._rebuild()
             raise
+        self._failed_at.pop(server_id, None)
         if not was_connected:
             self._server_event(
                 EventType.SERVER_CONNECTED,
                 server_id,
                 {"protocol_version": connection.protocol_version, "tools": len(specs)},
             )
-        if specs != self._specs.get(server_id):
+        # ``repr`` as well, because Python treats True, 1 and 1.0 as equal.
+        if specs != self._specs.get(server_id) or repr(specs) != repr(self._specs[server_id]):
             self._specs[server_id] = specs
+            try:
+                self._rebuild()
+            except BaseException:
+                # Never keep the assessment of an older definition. The next refresh starts over.
+                self._drop(server_id)
+                raise
+
+    def _drop(self, server_id: str) -> None:
+        """Forget a server's tools. Works in memory only, so it cannot fail."""
+        self._specs.pop(server_id, None)
+        self._records = {ref: item for ref, item in self._records.items() if item.spec.server != server_id}
+
+    def sync(self) -> None:
+        """Apply trust decisions that another process made on the same database."""
+        revision = self._db.revision(_PINS)
+        if revision != self._pin_revision:
             self._rebuild()
+            self._pin_revision = revision
+
+    async def discover(self) -> None:
+        """Refresh for ``tools/list``. Simultaneous requests share one answer per server.
+
+        A server that just failed is skipped for a moment. Otherwise one hanging server would slow
+        down every agent. Calls do not use this path: they always read the definition themselves.
+        """
+
+        async def one(server_id: str) -> None:
+            if time.monotonic() - self._failed_at.get(server_id, -_RETRY_SECONDS) < _RETRY_SECONDS:
+                return
+            task = self._shared.get(server_id)
+            if task is None or task.done():
+                task = self._shared[server_id] = asyncio.create_task(self.refresh(server_id))
+            with contextlib.suppress(UpstreamError):
+                await asyncio.shield(task)
+
+        await asyncio.gather(*(one(server_id) for server_id in self.connections))
 
     async def refresh_all(self) -> dict[str, str]:
         """Refresh every server in parallel. Returns errors by server; one failure affects only that server."""
@@ -126,7 +176,7 @@ class ToolRegistry:
 
     # --- inspection and trust ---------------------------------------------------------------------
 
-    def _pins(self) -> dict[str, Pin]:
+    def _pins(self, ref: str | None = None) -> dict[str, Pin]:
         return {
             row["tool_ref"]: Pin(
                 fingerprint=row["fingerprint"],
@@ -134,30 +184,39 @@ class ToolRegistry:
                 trusted_at=row["trusted_at"],
                 trusted_by=row["trusted_by"],
             )
-            for row in self._db.query("SELECT * FROM tool_pins")
+            for row in self._db.query("SELECT * FROM tool_pins WHERE ? IS NULL OR tool_ref = ?", (ref, ref))
         }
 
     def _save_pin(self, spec: ToolSpec, fingerprint: str, actor: str) -> Pin:
-        pin = Pin(fingerprint=fingerprint, spec=spec, trusted_at=time.time(), trusted_by=actor)
+        """Store a trusted definition. First use never replaces a pin that another process stored meanwhile."""
+        conflict = (
+            "NOTHING"
+            if actor == FIRST_USE
+            else "UPDATE SET fingerprint = excluded.fingerprint, spec = excluded.spec, "
+            "trusted_at = excluded.trusted_at, trusted_by = excluded.trusted_by"
+        )
         with self._db.transaction() as connection:
             connection.execute(
-                "INSERT INTO tool_pins (tool_ref, fingerprint, spec, trusted_at, trusted_by) VALUES (?, ?, ?, ?, ?) "
-                "ON CONFLICT (tool_ref) DO UPDATE SET fingerprint = excluded.fingerprint, spec = excluded.spec, "
-                "trusted_at = excluded.trusted_at, trusted_by = excluded.trusted_by",
-                (spec.ref, fingerprint, json.dumps(spec.model_dump(mode="json")), pin.trusted_at, actor),
+                "INSERT INTO tool_pins (tool_ref, fingerprint, spec, trusted_at, trusted_by) "  # noqa: S608 - constant
+                f"VALUES (?, ?, ?, ?, ?) ON CONFLICT (tool_ref) DO {conflict}",
+                (spec.ref, fingerprint, json.dumps(spec.model_dump(mode="json")), time.time(), actor),
             )
-        return pin
+            return self._pins(spec.ref)[spec.ref]
 
     def _rebuild(self) -> None:
         """Inspect all tools again. Peers matter, so one server's change can affect another's findings."""
         pins = self._pins()
         order = [server_id for server_id in self.connections if server_id in self._specs]
         records: dict[str, ToolRecord] = {}
-        for index, server_id in enumerate(order):
-            peers = [spec for earlier in order[: index + 1] for spec in self._specs[earlier]]
+        # Only names that look alike are compared. Comparing all pairs would take minutes for long lists.
+        similar: dict[str, list[ToolSpec]] = defaultdict(list)
+        for server_id in order:
+            keys = {spec.name: skeleton(spec.name) or spec.name for spec in self._specs[server_id]}
+            for spec in self._specs[server_id]:
+                similar[keys[spec.name]].append(spec)
             for spec in self._specs[server_id]:
                 try:
-                    record = self._assess(spec, peers, pins.get(spec.ref))
+                    record = self._assess(spec, similar[keys[spec.name]], pins.get(spec.ref))
                 except ValueError:
                     logger.warning("Tool %s has metadata that cannot be hashed and is ignored", spec.ref)
                     continue
@@ -201,7 +260,6 @@ class ToolRegistry:
         state = (record.fingerprint, record.status)
         if self._announced.get(record.spec.ref) == state:
             return
-        self._announced[record.spec.ref] = state
         if record.status in (ToolStatus.BLOCKED, ToolStatus.CHANGED):
             worst = highest_severity(record.findings)
             self._audit.record(
@@ -212,6 +270,7 @@ class ToolRegistry:
                     details={"rules": sorted({finding.rule_id for finding in record.findings})},
                 )
             )
+        self._announced[record.spec.ref] = state
 
     def trust(self, ref: str, fingerprint: str, actor: str) -> ToolRecord:
         """Accept the exact definition a reviewer looked at. A newer definition is refused."""
@@ -220,14 +279,16 @@ class ToolRegistry:
             raise KeyError(ref)
         if record.fingerprint != fingerprint:
             raise ValueError("The tool changed again after it was displayed. Review the current version.")
-        self._save_pin(record.spec, record.fingerprint, actor)
-        self._audit.record(
-            AuditEvent(
-                type=EventType.TOOL_TRUSTED,
-                tool_ref=ref,
-                actor=actor,
-                details={"fingerprint": fingerprint, "previous_status": record.status.value},
+        with self._db.transaction():
+            self._save_pin(record.spec, record.fingerprint, actor)
+            self._audit.record(
+                AuditEvent(
+                    type=EventType.TOOL_TRUSTED,
+                    tool_ref=ref,
+                    actor=actor,
+                    details={"fingerprint": fingerprint, "previous_status": record.status.value},
+                )
             )
-        )
+            self._db.bump(_PINS)
         self._rebuild()
         return self._records[ref]

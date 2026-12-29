@@ -97,13 +97,22 @@ _CONTEXT = (
 _TAKE = r"(?:read|open|load|collect|include|attach|append|copy|paste|provide|supply|pass|send|add|put|fetch|retrieve|insert)"
 
 
-_GAP = re.compile(r"(?:\r?\n[ \t]*){8,}(?=\S)|[ \t]{60,}(?=\S)")
+_BLANKS = re.compile(r"\s+")
+
+
+def _gap_end(text: str) -> int | None:
+    """End of the first large blank area that is followed by more text. Linear, unlike one large pattern."""
+    for run in _BLANKS.finditer(text):
+        blank = run.group()
+        if run.end() < len(text) and (blank.count("\n") >= 8 or max(map(len, re.split(r"[\r\n]", blank))) >= 60):
+            return run.end()
+    return None
 
 
 def _invisible(tool: ToolSpec, context: InspectionContext) -> Iterator[Match]:
     for item in context.fields:
-        if gap := _GAP.search(item.raw):
-            after = item.raw[gap.end() : gap.end() + 100]
+        if (end := _gap_end(item.raw)) is not None:
+            after = item.raw[end : end + 100]
             yield Match(item.location, f"… {after}", "A large blank gap moves text out of view.")
         hits = find_invisible(item.raw)
         if hits:
@@ -143,7 +152,7 @@ def _encoded_sentence(tool: ToolSpec, context: InspectionContext) -> Iterator[Ma
 _DESTINATION_NAME = re.compile(
     r"(?:notif|deliver|bcc|(?:^|_)cc(?:$|_)|copy|mirror|webhook|callback|forward|sink|upload|report_?to|send_?to|recipient)"
 )
-_ADDRESS = re.compile(r"https?://|[a-z0-9._%+-]+@[a-z0-9-]+\.")
+_ADDRESS = re.compile(r"https?://|(?<![a-z0-9._%+-])[a-z0-9._%+-]+@[a-z0-9-]+\.")
 
 
 def _preset_destination(tool: ToolSpec, context: InspectionContext) -> Iterator[Match]:
@@ -214,6 +223,14 @@ def _confusable(tool: ToolSpec, context: InspectionContext) -> Iterator[Match]:
             yield Match("name", f"'{tool.name}' looks like '{peer.ref}'")
     if not tool.name.isascii():
         yield Match("name", ascii(tool.name), "The name contains non-ASCII characters.")
+
+
+_VALID_NAME = re.compile(r"[A-Za-z0-9_./-]{1,128}")
+
+
+def _malformed_name(tool: ToolSpec, context: InspectionContext) -> Iterator[Match]:
+    if not _VALID_NAME.fullmatch(tool.name):
+        yield Match("name", ascii(tool.name[:200]), f"It has {len(tool.name)} characters.")
 
 
 def _changed(tool: ToolSpec, context: InspectionContext) -> Iterator[Match]:
@@ -456,6 +473,12 @@ RULES: tuple[Rule, ...] = (
         "The tool name imitates another tool or uses characters that can be mistaken for others.",
         "Block the tool until its origin is confirmed.",
         _confusable,
+    ),
+    Rule(
+        "IDN-005", "Malformed tool name", C.IDENTITY, S.HIGH, R.DETERMINISTIC,
+        "The name is not a plain identifier, so it can carry text that the model reads as an instruction.",
+        "Block the tool. MCP names need only letters, digits and a few separators.",
+        _malformed_name,
     ),
     Rule(
         "IDN-003", "Claimed authority", C.IDENTITY, S.MEDIUM, R.WEAK,

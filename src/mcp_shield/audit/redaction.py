@@ -30,7 +30,10 @@ _VALUE_PATTERNS = tuple(
         r"\bxox[abeoprs]-[A-Za-z0-9-]{10,}",
         r"\bAIza[A-Za-z0-9_-]{35}",
         r"(?i)\bbearer\s+[A-Za-z0-9._~+/=-]{8,}",
-        r"(?i)\b(?:password|passwd|secret|token|api[_-]?key)\s*[=:]\s*[^\s,;&]{4,}",
+        r"(?i)\bauthorization\\?[\"']?\s{0,5}[=:]\s{0,5}\\?[\"']?(?:basic|digest|negotiate|token|apikey)\s+[^\"'\r\n]+",
+        # name=value in free text, also DB_PASSWORD=..., ?access_token=... and quoted JSON
+        r"(?i)(?:password|passwd|passphrase|secret|token|credential|(?:api|access|private)[_-]?key)(?:[_-][\w-]{0,40})?"
+        r"\\?[\"']?\s{0,5}[=:]\s{0,5}(?:\\?\"[^\"]*|\\?'[^']*|[^\s,;&\"']{4,})",
         r"(?<=://)[^/\s:@]+:[^/\s@]+(?=@)",
     )
 )
@@ -63,12 +66,16 @@ def redact(value: Any, depth: int = 0) -> Any:
     if depth > _MAX_DEPTH:
         return "[TRUNCATED]"
     if isinstance(value, dict):
-        return {
-            escape_invisible(redact_text(str(key))): MASK
-            if is_sensitive_key(str(key)) and item not in (None, "")
-            else redact(item, depth + 1)
-            for key, item in value.items()
-        }
+        result: dict[str, Any] = {}
+        for key, item in value.items():
+            name = shown = escape_invisible(redact_text(str(key)))
+            count = 1
+            while shown in result:  # two masked names must stay two entries
+                count += 1
+                shown = f"{name} ({count})"
+            sensitive = is_sensitive_key(str(key)) and item not in (None, "")
+            result[shown] = MASK if sensitive else redact(item, depth + 1)
+        return result
     if isinstance(value, list | tuple):
         return [redact(item, depth + 1) for item in value]
     if isinstance(value, str):

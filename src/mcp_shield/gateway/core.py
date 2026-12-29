@@ -23,6 +23,7 @@ from mcp_shield.policy import PolicyDecision, PolicyEngine, load_policy
 from mcp_shield.yaml_loader import ConfigurationError
 
 logger = logging.getLogger(__name__)
+_POLICY = "policy"
 
 _STATUS_REASON = {
     ToolStatus.BLOCKED: (ReasonCode.INSPECTION_BLOCKED, "Inspection found a blocking problem in the tool metadata."),
@@ -83,10 +84,11 @@ class ShieldGateway:
     def __init__(self, config: ShieldConfig) -> None:
         self.config = config
         self.started_at = time.time()
+        self.database = Database(config.database)
+        self._policy_revision = self.database.revision(_POLICY)
         self.policy_engine = PolicyEngine(load_policy(config.policy))
         self._check_roles(self.policy_engine)
         self.policy_loaded_at = time.time()
-        self.database = Database(config.database)
         self.audit = AuditLog(self.database)
         self.approvals = ApprovalService(
             self.database,
@@ -119,11 +121,33 @@ class ShieldGateway:
 
     def reload_policy(self, actor: str) -> None:
         """Load the policy file again. An invalid file raises and leaves the running policy in force."""
+        engine = self._load_policy()
+        with self.database.transaction():
+            self.audit.record(
+                AuditEvent(type=EventType.POLICY_RELOADED, actor=actor, details={"name": engine.policy.name})
+            )
+            revision = self.database.bump(_POLICY)
+        self._use_policy(engine, revision)
+
+    def _load_policy(self) -> PolicyEngine:
         engine = PolicyEngine(load_policy(Path(self.config.policy)))
         self._check_roles(engine)
-        self.audit.record(AuditEvent(type=EventType.POLICY_RELOADED, actor=actor, details={"name": engine.policy.name}))
+        return engine
+
+    def _use_policy(self, engine: PolicyEngine, revision: int) -> None:
         self.policy_engine = engine
+        self._policy_revision = revision
         self.policy_loaded_at = time.time()
+
+    def _sync(self) -> None:
+        """Follow a reload or a trust decision made by another process, for example the dashboard.
+
+        When the policy file is not valid any more, this raises and calls are refused.
+        """
+        revision = self.database.revision(_POLICY)
+        if revision != self._policy_revision:
+            self._use_policy(self._load_policy(), revision)
+        self.registry.sync()
 
     # --- discovery ------------------------------------------------------------------------------
 
@@ -133,7 +157,8 @@ class ShieldGateway:
         Hiding the rest matters. A poisoned description acts on the model as soon as the model
         reads it, even when the tool is never called.
         """
-        await self.registry.refresh_all()
+        await self.registry.discover()
+        self._sync()
         return [
             record
             for record in self.registry.records()
@@ -179,6 +204,7 @@ class ShieldGateway:
 
     async def _authorize(self, call: _Call, approval_id: str | None) -> str | None:
         """Run all checks in order. Returns the ID of the approval that was spent, if one was needed."""
+        self._sync()
         call.record = self.registry.by_exposed_name(call.exposed_name)
         if call.record is None:
             raise _Refused(ReasonCode.UNKNOWN_TOOL, "No such tool is registered.")
@@ -192,6 +218,7 @@ class ShieldGateway:
         decision = self._evaluate(call)
         if self.config.trust.verify_before_call:
             await self._verify(call)
+            decision = self._evaluate(call)  # the policy may have been reloaded while the server answered
         if decision.decision is Decision.ALLOW:
             return None
         return await self._require_approval(call, decision, approval_id)
@@ -203,6 +230,7 @@ class ShieldGateway:
 
     def _evaluate(self, call: _Call) -> PolicyDecision:
         assert call.record is not None  # noqa: S101 - set by _authorize
+        self._sync()
         call.policy = self.policy_engine.evaluate(call.identity.role, call.record.spec.ref, call.arguments)
         if call.policy.decision is Decision.DENY:
             raise _Refused(ReasonCode.POLICY_DENIED, call.policy.explanation)
@@ -261,8 +289,8 @@ class ShieldGateway:
         if approval.status is ApprovalStatus.PENDING and self.config.approval.wait_seconds > 0:
             approval = await self._wait(call, approval)
             # Time passed, so policy and metadata are checked again before anything runs.
-            self._evaluate(call)
             await self._verify(call)
+            self._evaluate(call)
         return self._spend(approval, fingerprint)
 
     async def _wait(self, call: _Call, approval: Approval) -> Approval:

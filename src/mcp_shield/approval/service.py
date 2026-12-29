@@ -5,8 +5,9 @@
     pending | approved -> expired
 
 Every transition is one conditional UPDATE, so of two concurrent attempts exactly one succeeds,
-also across processes. Raw arguments are never stored: the approval holds a hash of the exact call
-and a redacted copy for the reviewer. The agent sends the call again and the hash must match.
+also across processes. Its audit event is stored in the same transaction. Raw arguments are never
+stored: the approval holds a hash of the exact call and a redacted copy for the reviewer. The agent
+sends the call again and the hash must match.
 """
 
 from __future__ import annotations
@@ -156,7 +157,7 @@ class ApprovalService:
         self.expire_due()
         now = self._clock()
         approval_id = f"apr_{uuid.uuid4().hex[:20]}"
-        with self._db.transaction() as connection:
+        with self._db.transaction() as connection:  # the audit event belongs to the same transaction
             live = connection.execute(
                 "SELECT * FROM approvals WHERE fingerprint = ? AND status IN ('pending','approved')",
                 (fingerprint,),
@@ -188,9 +189,9 @@ class ApprovalService:
                     now + self.ttl_seconds,
                 ),
             )
-        approval = self.get(approval_id)
-        assert approval is not None  # noqa: S101 - inserted above
-        self._log(EventType.APPROVAL_REQUESTED, approval, arguments=approval.arguments, why=reason)
+            approval = self.get(approval_id)
+            assert approval is not None  # noqa: S101 - inserted above
+            self._log(EventType.APPROVAL_REQUESTED, approval, arguments=approval.arguments, why=reason)
         return approval
 
     def decide(self, approval_id: str, *, reviewer: str, approve: bool, note: str = "") -> Approval:
@@ -216,12 +217,12 @@ class ApprovalService:
                     now,
                 ),
             ).rowcount
-        updated = self.get(approval_id)
-        assert updated is not None  # noqa: S101 - rows are never deleted
-        if changed != 1:
-            raise ApprovalError(f"This request is already {updated.status.value}.")
-        kind = EventType.APPROVAL_APPROVED if approve else EventType.APPROVAL_REJECTED
-        self._log(kind, updated, actor=reviewer, note=note)
+            updated = self.get(approval_id)
+            assert updated is not None  # noqa: S101 - rows are never deleted
+            if changed != 1:
+                raise ApprovalError(f"This request is already {updated.status.value}.")
+            kind = EventType.APPROVAL_APPROVED if approve else EventType.APPROVAL_REJECTED
+            self._log(kind, updated, actor=reviewer, note=note)
         return updated
 
     def consume(self, approval_id: str, fingerprint: str) -> bool:
@@ -233,11 +234,11 @@ class ApprovalService:
                 "WHERE id = ? AND fingerprint = ? AND status = 'approved' AND expires_at > ?",
                 (now, approval_id, fingerprint, now),
             ).rowcount
-        if changed != 1:
-            return False
-        approval = self.get(approval_id)
-        assert approval is not None  # noqa: S101 - rows are never deleted
-        self._log(EventType.APPROVAL_CONSUMED, approval, decided_by=approval.decided_by)
+            if changed != 1:
+                return False
+            approval = self.get(approval_id)
+            assert approval is not None  # noqa: S101 - rows are never deleted
+            self._log(EventType.APPROVAL_CONSUMED, approval, decided_by=approval.decided_by)
         return True
 
     def expire_due(self) -> int:
@@ -250,6 +251,6 @@ class ApprovalService:
                 f"UPDATE approvals SET status = 'expired' WHERE {due} RETURNING *",  # noqa: S608 - constant
                 (now,),
             ).fetchall()
-        for row in rows:
-            self._log(EventType.APPROVAL_EXPIRED, self._load(row))
+            for row in rows:
+                self._log(EventType.APPROVAL_EXPIRED, self._load(row))
         return len(rows)

@@ -59,6 +59,8 @@ CREATE TABLE IF NOT EXISTS audit_events (
     severity TEXT,
     details TEXT NOT NULL
 );
+-- Counters that tell other processes on the same database to load something again.
+CREATE TABLE IF NOT EXISTS revisions (name TEXT PRIMARY KEY, value INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS audit_ts ON audit_events (ts);
 CREATE INDEX IF NOT EXISTS audit_correlation ON audit_events (correlation_id);
 CREATE INDEX IF NOT EXISTS audit_type ON audit_events (type, ts);
@@ -73,6 +75,7 @@ class Database:
         if self.path != ":memory:":
             Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.RLock()
+        self._depth = 0
         self._connection = sqlite3.connect(self.path, check_same_thread=False, isolation_level=None, timeout=10.0)
         self._connection.row_factory = sqlite3.Row
         self._connection.execute("PRAGMA journal_mode=WAL")
@@ -86,15 +89,38 @@ class Database:
 
     @contextmanager
     def transaction(self) -> Iterator[sqlite3.Connection]:
-        """Run a write transaction. ``BEGIN IMMEDIATE`` takes the write lock before any read."""
+        """Run a write transaction. ``BEGIN IMMEDIATE`` takes the write lock before any read.
+
+        A nested use joins the outer transaction, so a state change and its audit event are stored
+        together or not at all.
+        """
         with self._lock:
+            if self._depth:
+                yield self._connection
+                return
             self._connection.execute("BEGIN IMMEDIATE")
+            self._depth = 1
             try:
                 yield self._connection
+                self._connection.execute("COMMIT")
             except BaseException:
-                self._connection.execute("ROLLBACK")
+                if self._connection.in_transaction:
+                    self._connection.execute("ROLLBACK")
                 raise
-            self._connection.execute("COMMIT")
+            finally:
+                self._depth = 0
+
+    def revision(self, name: str) -> int:
+        rows = self.query("SELECT value FROM revisions WHERE name = ?", (name,))
+        return int(rows[0][0]) if rows else 0
+
+    def bump(self, name: str) -> int:
+        with self.transaction() as connection:
+            connection.execute(
+                "INSERT INTO revisions (name, value) VALUES (?, 1) ON CONFLICT (name) DO UPDATE SET value = value + 1",
+                (name,),
+            )
+            return self.revision(name)
 
     def query(self, sql: str, parameters: tuple[object, ...] = ()) -> list[sqlite3.Row]:
         with self._lock:

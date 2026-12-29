@@ -6,12 +6,25 @@ import re
 from enum import StrEnum
 from typing import Any, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictBool,
+    StrictFloat,
+    StrictInt,
+    StrictStr,
+    field_validator,
+    model_validator,
+)
 
 from mcp_shield.models import Decision
+from mcp_shield.patterns import compile_pattern
 
 # "company/get_office", "company/get_*", "*/list_*", "*"
-_TOOL_PATTERN = re.compile(r"^(?:\*|[A-Za-z0-9_.*-]+/[A-Za-z0-9_.*-]+)$")
+_TOOL_PATTERN = re.compile(r"^(?:\*|[A-Za-z0-9_.*-]+/[A-Za-z0-9_.*/-]+)$")
+Scalar = StrictStr | StrictBool | StrictInt | StrictFloat
+"""Strict, because a loose type would read ``true`` as ``1`` and the rule would never match."""
 
 
 class Strict(BaseModel):
@@ -34,8 +47,8 @@ def _check_patterns(values: list[str]) -> list[str]:
 class ArgumentRule(Strict):
     """A condition on one top-level argument. Every stated condition must hold."""
 
-    equals: str | int | float | bool | None = None
-    one_of: list[str | int | float] | None = Field(default=None, min_length=1)
+    equals: Scalar | None = None
+    one_of: list[Scalar] | None = Field(default=None, min_length=1)
     pattern: str | None = None
     min: float | None = None
     max: float | None = None
@@ -47,10 +60,7 @@ class ArgumentRule(Strict):
     @classmethod
     def _compiles(cls, value: str | None) -> str | None:
         if value is not None:
-            try:
-                re.compile(value)
-            except re.error as error:
-                raise ValueError(f"invalid regular expression: {error}") from error
+            compile_pattern(value)
         return value
 
     @model_validator(mode="after")
@@ -88,7 +98,7 @@ class Policy(Strict):
     operations: dict[str, Operation] = Field(default_factory=dict)
     """Tool pattern to operation class. An unclassified tool counts as ``sensitive``."""
     denylist: list[str] = Field(default_factory=list)
-    roles: dict[str, Role] = Field(min_length=1)
+    roles: dict[str, Role] = Field(min_length=1, max_length=100)
 
     _patterns = field_validator("denylist")(_check_patterns)
 
@@ -100,11 +110,11 @@ class Policy(Strict):
 
     @model_validator(mode="after")
     def _references(self) -> Self:
+        self._reject_cycles()
         for name, role in self.roles.items():
             for parent in role.inherits:
                 if parent not in self.roles:
                     raise ValueError(f"role '{name}' inherits unknown role '{parent}'")
-            self._ancestry(name, ())
             seen: set[str] = set()
             for rule in self.effective_rules(name):
                 if rule.id in seen:
@@ -112,17 +122,35 @@ class Policy(Strict):
                 seen.add(rule.id)
         return self
 
-    def _ancestry(self, name: str, path: tuple[str, ...]) -> list[str]:
-        """Role names in evaluation order, own role first. Raises on inheritance cycles."""
-        if name in path:
-            raise ValueError(f"role inheritance cycle: {' -> '.join((*path, name))}")
-        order = [name]
-        for parent in self.roles[name].inherits:
-            order.extend(item for item in self._ancestry(parent, (*path, name)) if item not in order)
-        return order
+    def _reject_cycles(self) -> None:
+        finished: set[str] = set()
+
+        def visit(name: str, path: tuple[str, ...]) -> None:
+            if name in path:
+                raise ValueError(f"role inheritance cycle: {' -> '.join((*path, name))}")
+            if name not in finished and name in self.roles:
+                for parent in self.roles[name].inherits:
+                    visit(parent, (*path, name))
+                finished.add(name)
+
+        for name in self.roles:
+            visit(name, ())
+
+    def _ancestry(self, name: str) -> list[str]:
+        """Role names in evaluation order, own role first. Each role appears once."""
+        order: dict[str, None] = {}
+
+        def visit(role: str) -> None:
+            if role not in order:
+                order[role] = None
+                for parent in self.roles[role].inherits:
+                    visit(parent)
+
+        visit(name)
+        return list(order)
 
     def effective_rules(self, role: str) -> list[PolicyRule]:
-        return [rule for name in self._ancestry(role, ()) for rule in self.roles[name].rules]
+        return [rule for name in self._ancestry(role) for rule in self.roles[name].rules]
 
 
 class PolicyDecision(BaseModel):

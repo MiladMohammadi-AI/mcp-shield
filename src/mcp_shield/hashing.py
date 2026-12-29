@@ -10,16 +10,26 @@ from mcp_shield.models import ToolSpec
 
 
 def canonical_json(value: Any) -> str:
-    """Serialize to one stable form: sorted keys, no whitespace, no NaN or Infinity.
-
-    ``1`` and ``1.0`` stay distinct on purpose. Approval binding must never treat two different
-    inputs as equal, and a false mismatch only costs another approval.
-    """
+    """Serialize to one stable form: sorted keys, no whitespace, no NaN or Infinity."""
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
 
 
 def sha256(value: Any) -> str:
     return hashlib.sha256(canonical_json(value).encode("utf-8", "surrogatepass")).hexdigest()
+
+
+def _plain_numbers(value: Any) -> Any:
+    """Write ``400.0`` as ``400``. JSON Schema treats both as the same number.
+
+    Otherwise an agent could ask again for a call that a reviewer has just rejected.
+    """
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, dict):
+        return {key: _plain_numbers(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_plain_numbers(item) for item in value]
+    return value
 
 
 def tool_fingerprint(tool: ToolSpec) -> str:
@@ -35,6 +45,6 @@ def call_fingerprint(*, client_id: str, role: str, tool: ToolSpec, arguments: di
             "role": role,
             "tool": tool.ref,
             "tool_fingerprint": tool_fingerprint(tool),
-            "arguments": arguments,
+            "arguments": _plain_numbers(arguments),
         }
     )
