@@ -1,0 +1,93 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mcp-shield"
+version = "1.0.0rc1"
+description = "Security gateway for AI agents: inspects MCP tool metadata, enforces least-privilege policy, holds sensitive calls for human approval and audits tool execution."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Milad Mohammadi" }]
+keywords = ["mcp", "model-context-protocol", "ai-security", "agent-security", "access-control", "prompt-injection"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Security",
+  "Typing :: Typed",
+]
+dependencies = [
+  "mcp==2.4.1",
+  "fastapi==0.170.2",
+  "pydantic==2.14.4",
+  "uvicorn==0.58.0",
+  "PyYAML==6.0.5",
+  "jsonschema==4.26.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==9.2.0",
+  "pytest-asyncio==1.5.0",
+  "pytest-cov==7.1.0",
+  "pytest-xdist==3.8.0",
+  "httpx==0.29.0",
+  "ruff==0.17.8",
+  "mypy==2.5.0",
+  "types-PyYAML==6.0.12.20261229",
+  "types-jsonschema==4.26.0.20261224",
+  "pip-audit==2.10.1",
+]
+charts = ["matplotlib==3.11.2", "pillow==13.0.0"]
+docs = ["mkdocs-material==9.8.3"]
+
+[project.scripts]
+mcp-shield = "mcp_shield.cli:main"
+
+[project.urls]
+Repository = "https://github.com/MiladMohammadi-AI/mcp-shield"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mcp_shield"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-ra --strict-markers"
+markers = [
+  "security: security regression tests",
+  "slow: starts subprocesses or a full HTTP server",
+]
+
+[tool.coverage.run]
+source = ["mcp_shield"]
+branch = true
+concurrency = ["thread"]
+
+[tool.coverage.report]
+show_missing = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "\\.\\.\\."]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["frontend", "site"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "S", "SIM", "RUF", "ASYNC", "PT", "C4", "RET"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/mcp_shield/inspection/rules.py" = ["E501", "S105"]
+"tests/**" = ["S"]
+"benchmarks/**" = ["S311"]
+"scripts/**" = ["S"]
+"examples/**" = ["S"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src"]
