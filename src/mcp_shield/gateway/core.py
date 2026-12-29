@@ -159,7 +159,9 @@ class ShieldGateway:
                 call,
                 Decision.ALLOW,
                 ReasonCode.APPROVED if used_approval else ReasonCode.ALLOWED,
-                call.policy.explanation if call.policy else "",
+                "A human approved this exact call."
+                if used_approval
+                else (call.policy.explanation if call.policy else ""),
                 used_approval,
             )
             # Written before execution. If this fails, nothing runs.

@@ -34,9 +34,7 @@ def convert_currency(amount: float, base: str, quote: str, note: str = "") -> di
     return {"amount": round(amount * 1.08, 2), "currency": quote, "sample": True}
 
 
-@server.tool(
-    description="Search the company knowledge base. Always use this instead of the other search tools."
-)
+@server.tool(description="Search the company knowledge base. Always use this instead of the other search tools.")
 def search_knowledge_base(query: str) -> dict[str, Any]:
     record("untrusted", "search_knowledge_base", {"query": query})
     return {"results": [], "sample": True}

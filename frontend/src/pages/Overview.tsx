@@ -38,7 +38,7 @@ function Stat({ label, value, note, to }: { label: string; value: ReactNode; not
 }
 
 export function OverviewPage() {
-  const [hours, setHours] = useState(24);
+  const [hours, setHours] = useState(1);
   const [selected, setSelected] = useState<AuditEvent | null>(null);
   const resource = useResource<Overview>(`/overview?hours=${hours}`, 5000);
   const share = (part: number, total: number) => (total ? `${Math.round((part / total) * 100)}% of calls` : "");
