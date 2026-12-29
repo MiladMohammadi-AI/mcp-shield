@@ -229,3 +229,6 @@ frontend/dist/
 *.tsbuildinfo
 /.lighthouse/
 /.playwright-mcp/
+/config/.e2e.yaml
+/frontend/test-results/
+/frontend/playwright-report/

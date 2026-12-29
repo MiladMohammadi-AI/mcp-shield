@@ -84,6 +84,7 @@ export function OverviewPage() {
             <div className="grid gap-4 xl:grid-cols-[2fr_1fr]">
               <Panel
                 title="Decisions over time"
+                className="flex flex-col"
                 actions={
                   <ul className="flex gap-4 text-[13px] text-soft">
                     {SERIES.map((series) => (
@@ -98,7 +99,8 @@ export function OverviewPage() {
                 {calls.total === 0 ? (
                   <Empty title="No calls in this period">Decisions appear here when an agent calls a tool.</Empty>
                 ) : (
-                  <div className="h-64 p-3 pr-5">
+                  <div className="relative min-h-64 flex-1">
+                    <div className="absolute inset-0 p-3 pr-5">
                     <ResponsiveContainer>
                       <BarChart data={timeline} barCategoryGap={3} accessibilityLayer>
                         <CartesianGrid vertical={false} stroke="var(--color-line)" />
@@ -141,6 +143,7 @@ export function OverviewPage() {
                         ))}
                       </BarChart>
                     </ResponsiveContainer>
+                    </div>
                   </div>
                 )}
               </Panel>

@@ -42,7 +42,7 @@ export function ThreatsPage() {
                     type="button"
                     aria-pressed={severity === item}
                     onClick={() => setSeverity(severity === item ? "" : item)}
-                    className={`px-4 py-3 text-left transition-colors hover:bg-raised ${severity === item ? "bg-raised" : "bg-panel"}`}
+                    className={`px-4 py-3 text-left max-sm:last:col-span-2 transition-colors hover:bg-raised ${severity === item ? "bg-raised" : "bg-panel"}`}
                   >
                     <span className="block text-2xl font-semibold">{all.filter((entry) => entry.severity === item).length}</span>
                     <SeverityMark severity={item} />
