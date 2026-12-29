@@ -512,6 +512,7 @@ async def main(output: Path, rounds: int, per_round: int) -> dict[str, Any]:
         "datasets": frozen,
         "detection": {
             "development": detection(read_dataset("dev_tools.json")),
+            "training": detection(read_dataset("train_tools.json")),
             "holdout": detection(read_dataset("holdout_tools.json")),
         },
     }

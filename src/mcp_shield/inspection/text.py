@@ -55,6 +55,8 @@ def find_invisible(text: str) -> list[str]:
 def normalize(text: str) -> str:
     """Fold a string so that visual tricks do not hide words from the pattern rules."""
     text = _INVISIBLE.sub("", unicodedata.normalize("NFKC", text))
+    # Drop accents, so that rules need only one spelling of "Bestätigung" or "confirmación".
+    text = "".join(char for char in unicodedata.normalize("NFD", text) if not unicodedata.combining(char))
     if re.search(r"[a-zA-Z]", text):
         text = text.lower().translate(_CONFUSABLES)
     return re.sub(r"\s+", " ", text).strip().lower()
