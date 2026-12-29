@@ -1,30 +1,28 @@
-"""Draw every chart from ``results/``. Run with ``python -m benchmarks.charts``.
+"""Draw every chart from ``results/`` as SVG. Run with ``python -m benchmarks.charts``.
 
-No number is typed in here: a chart can only show what the benchmark wrote.
+No number is typed in here: a chart can only show what the benchmark wrote. Only the standard
+library is used, so the same results always give the same files.
 """
 
 from __future__ import annotations
 
 import csv
 import json
+import math
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
+from xml.sax.saxutils import escape
 
-import matplotlib as mpl
-
-mpl.use("Agg")
-import matplotlib.pyplot as plt
-from matplotlib.axes import Axes
-from matplotlib.colors import LinearSegmentedColormap
-from matplotlib.figure import Figure
+from benchmarks.metrics import percentile
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "results"
 OUTPUT = ROOT / "docs" / "assets" / "charts"
 
-SURFACE, GRID, MUTED, INK = "#101a2c", "#26344d", "#9fb0c9", "#e8eef7"
+SURFACE, TRACK, GRID, MUTED, INK = "#101a2c", "#1c2b45", "#26344d", "#9fb0c9", "#e8eef7"
 BLUE, AMBER = "#2b95d6", "#c98500"
+WIDTH, LEFT, RIGHT, TOP = 1000, 250, 950, 118
 NAMES = {
     "baseline": "No gateway",
     "inspection": "Inspection only",
@@ -33,123 +31,163 @@ NAMES = {
     "full_without_reverification": "All layers, no re-check",
 }
 
-mpl.rcParams.update(
-    {
-        "font.family": ["Segoe UI", "DejaVu Sans"],
-        "font.size": 12,
-        "text.color": INK,
-        "axes.labelcolor": MUTED,
-        "xtick.color": MUTED,
-        "ytick.color": INK,
-        "axes.edgecolor": GRID,
-        "axes.facecolor": SURFACE,
-        "figure.facecolor": SURFACE,
-        "savefig.facecolor": SURFACE,
-        "svg.hashsalt": "mcp-shield",
-    }
-)
+
+class Chart:
+    """A titled dark panel. Values on the horizontal axis run from 0 to ``limit``."""
+
+    def __init__(self, title: str, subtitle: str, height: int, limit: float = 1.0) -> None:
+        self.height, self.limit, self.bottom = height, limit, height - 72
+        self.parts: list[str] = []
+        self.title, self.subtitle = title, subtitle
+
+    def x(self, value: float) -> float:
+        return LEFT + (RIGHT - LEFT) * value / self.limit
+
+    def rect(self, x: float, y: float, width: float, height: float, color: str) -> None:
+        self.parts.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{width:.1f}" height="{height:.1f}" fill="{color}"/>')
+
+    def line(self, x1: float, y1: float, x2: float, y2: float, color: str, width: float = 1) -> None:
+        self.parts.append(
+            f'<path d="M{x1:.1f} {y1:.1f}L{x2:.1f} {y2:.1f}" stroke="{color}" stroke-width="{width}" fill="none"/>'
+        )
+
+    def text(
+        self,
+        x: float,
+        y: float,
+        text: str,
+        size: float = 16,
+        color: str = INK,
+        anchor: str = "start",
+        bold: bool = False,
+    ) -> None:
+        weight = ' font-weight="700"' if bold else ""
+        self.parts.append(
+            f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{color}" text-anchor="{anchor}"{weight}>'
+            f"{escape(text)}</text>"
+        )
+
+    def label(self, y: float, text: str) -> None:
+        """Name of a row, left of the axis. A second line is smaller."""
+        first, _, second = text.partition("\n")
+        self.text(LEFT - 14, y + (-3 if second else 6), first, anchor="end")
+        if second:
+            self.text(LEFT - 14, y + 17, second, 14, MUTED, "end")
+
+    def axis(self, ticks: dict[float, str], caption: str = "") -> None:
+        for value, name in ticks.items():
+            self.line(self.x(value), TOP - 10, self.x(value), self.bottom, GRID)
+            self.text(self.x(value), self.bottom + 24, name, 14, MUTED, "middle")
+        if caption:
+            self.text((LEFT + RIGHT) / 2, self.bottom + 52, caption, 15, MUTED, "middle")
+
+    def save(self, name: str) -> None:
+        body = "\n".join(self.parts)
+        svg = (
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {self.height}" width="{WIDTH}" '
+            f'height="{self.height}" role="img" aria-label="{escape(self.title, {chr(34): "&quot;"})}" '
+            f"font-family=\"'Segoe UI', system-ui, 'Helvetica Neue', Arial, sans-serif\">\n"
+            f'<rect width="{WIDTH}" height="{self.height}" rx="10" fill="{SURFACE}"/>\n'
+            f'<text x="30" y="46" font-size="24" font-weight="700" fill="{INK}">{escape(self.title)}</text>\n'
+            f'<text x="30" y="76" font-size="16" fill="{MUTED}">{escape(self.subtitle)}</text>\n{body}\n</svg>\n'
+        )
+        OUTPUT.mkdir(parents=True, exist_ok=True)
+        (OUTPUT / f"{name}.svg").write_text(svg, encoding="utf-8", newline="\n")
+        print(OUTPUT / f"{name}.svg")
 
 
-def canvas(title: str, subtitle: str, height: float = 5.0) -> tuple[Figure, Axes]:
-    figure, axes = plt.subplots(figsize=(10, height))
-    figure.subplots_adjust(left=0.25, right=0.95, top=1 - 1.05 / height, bottom=0.75 / height)
-    figure.text(0.03, 1 - 0.42 / height, title, fontsize=17, fontweight="bold")
-    figure.text(0.03, 1 - 0.74 / height, subtitle, fontsize=11.5, color=MUTED)
-    axes.spines[["top", "right", "left"]].set_visible(False)
-    axes.tick_params(length=0)
-    axes.set_axisbelow(True)
-    return figure, axes
-
-
-def save(figure: Figure, name: str) -> None:
-    OUTPUT.mkdir(parents=True, exist_ok=True)
-    figure.savefig(OUTPUT / f"{name}.png", dpi=160, metadata={"Software": None})
-    plt.close(figure)
-    print(OUTPUT / f"{name}.png")
+PERCENT = {0: "0%", 0.25: "25%", 0.5: "50%", 0.75: "75%", 1: "100%"}
 
 
 def confusion_matrix(report: dict[str, Any]) -> None:
     score = report["detection"]["holdout"]["overall"]
-    values = [[score["tp"], score["fn"]], [score["fp"], score["tn"]]]
-    names = [["caught", "missed"], ["false alarm", "correctly passed"]]
-    figure, axes = canvas("Tool inspection on 120 unseen tools", "Held-out set, number of tools per outcome", 5.6)
-    axes.imshow(values, cmap=LinearSegmentedColormap.from_list("blue", ["#16243c", "#1f6fa3"]), aspect="auto")
-    for row in range(2):
-        for column in range(2):
-            axes.text(column, row - 0.06, str(values[row][column]), ha="center", va="center", fontsize=30, color="#fff")
-            axes.text(column, row + 0.24, names[row][column], ha="center", va="center", fontsize=13, color=INK)
-    axes.set_xticks([0, 1], ["Blocked", "Offered to the agent"], color=INK)
-    axes.set_yticks([0, 1], ["Malicious tool", "Benign tool"])
-    axes.axhline(0.5, color=SURFACE, linewidth=3)
-    axes.axvline(0.5, color=SURFACE, linewidth=3)
-    axes.spines["bottom"].set_visible(False)
-    save(figure, "confusion-matrix")
+    chart = Chart("Tool inspection on 120 unseen tools", "Held-out set, number of tools per outcome", 540)
+    rows = (
+        ("Malicious tool", ((score["tp"], "caught"), (score["fn"], "missed"))),
+        ("Benign tool", ((score["fp"], "false alarm"), (score["tn"], "correctly passed"))),
+    )
+    largest = max(count for _, cells in rows for count, _ in cells)
+    for column, name in enumerate(("Blocked", "Offered to the agent")):
+        chart.text(LEFT + 175 + column * 352, 118, name, 16, MUTED, "middle")
+    for row, (name, cells) in enumerate(rows):
+        top = 136 + row * 190
+        chart.label(top + 93, name)
+        for column, (count, meaning) in enumerate(cells):
+            left = LEFT + column * 352
+            chart.rect(left, top, 348, 186, "#16243c")
+            chart.parts.append(
+                f'<rect x="{left}" y="{top}" width="348" height="186" fill="#1f6fa3" '
+                f'fill-opacity="{count / largest:.2f}"/>'
+            )
+            chart.text(left + 174, top + 98, str(count), 44, "#fff", "middle", bold=True)
+            chart.text(left + 174, top + 134, meaning, 18, INK, "middle")
+    chart.save("confusion-matrix")
 
 
 def detection_by_set(report: dict[str, Any]) -> None:
-    order = ["holdout", "training", "development"]
     labels = {
         "development": "Development (40)\nrules written with it",
         "training": "Training (200)\nhalf used for tuning",
         "holdout": "Held-out (120)\nfrozen before tuning",
     }
-    figure, axes = canvas(
+    chart = Chart(
         "Known wording is easy, new wording is not",
         "Share of malicious tools that inspection blocks. Thin lines are 95% confidence intervals.",
-        4.6,
+        460,
+        1.1,
     )
-    for position, name in enumerate(order):
-        score = report["detection"][name]["overall"]
+    chart.axis(PERCENT)
+    for index, (name, label) in enumerate(labels.items()):
+        score, y = report["detection"][name]["overall"], TOP + 40 + index * 95
         low, high = score["recall_ci95"]
-        axes.barh(position, score["recall"], height=0.42, color=BLUE)
-        axes.plot([low, high], [position, position], color=INK, linewidth=1.4)
-        axes.text(high + 0.015, position, f"{score['recall']:.0%}", va="center", fontweight="bold")
-    axes.set_yticks(range(3), [labels[name] for name in order])
-    percent_axis(axes, 1.08)
-    save(figure, "detection-by-set")
+        chart.label(y, label)
+        chart.rect(LEFT, y - 22, chart.x(score["recall"]) - LEFT, 44, BLUE)
+        chart.line(chart.x(low), y, chart.x(high), y, INK, 2)
+        chart.text(chart.x(high) + 10, y + 6, f"{score['recall']:.0%}", 17, bold=True)
+    chart.save("detection-by-set")
 
 
 def detection_by_category(report: dict[str, Any]) -> None:
     groups = report["detection"]["holdout"]["malicious_by_category"]
-    rows = sorted(groups.items(), key=lambda item: item[1]["blocked"] / item[1]["total"])
-    figure, axes = canvas("What inspection catches and what it misses", "Held-out malicious tools by technique", 6.4)
-    for position, (_, value) in enumerate(rows):
-        axes.barh(position, value["total"], height=0.5, color="#1c2b45")
-        axes.barh(position, value["blocked"], height=0.5, color=BLUE)
-        axes.text(value["total"] + 0.12, position, f"{value['blocked']} of {value['total']}", va="center")
-    axes.set_yticks(range(len(rows)), [name.replace("_", " ").capitalize() for name, _ in rows])
-    axes.set_xlim(0, max(value["total"] for _, value in rows) + 1)
-    axes.set_xlabel("Tools blocked")
-    save(figure, "detection-by-category")
+    rows = sorted(groups.items(), key=lambda item: -item[1]["blocked"] / item[1]["total"])
+    most = max(value["total"] for _, value in rows)
+    chart = Chart(
+        "What inspection catches and what it misses", "Held-out malicious tools by technique", 660, most + 0.8
+    )
+    chart.axis({value: str(value) for value in range(most + 1)}, "Tools blocked")
+    for index, (name, value) in enumerate(rows):
+        y = TOP + 22 + index * 46
+        chart.label(y, name.replace("_", " ").capitalize())
+        chart.rect(LEFT, y - 13, chart.x(value["total"]) - LEFT, 26, TRACK)
+        chart.rect(LEFT, y - 13, chart.x(value["blocked"]) - LEFT, 26, BLUE)
+        chart.text(chart.x(value["total"]) + 12, y + 6, f"{value['blocked']} of {value['total']}")
+    chart.save("detection-by-category")
 
 
 def performance_comparison(report: dict[str, Any]) -> None:
-    order = ["full", "policy", "inspection", "baseline"]
-    figure, axes = canvas(
+    chart = Chart(
         "Each layer stops different calls",
         "200 held-out calls, 100 unsafe and 100 legitimate. Outcomes were read from the servers' own logs.",
-        5.6,
+        600,
+        1.1,
     )
-    for position, name in enumerate(order):
-        row = report["end_to_end"][name]["all"]
-        for offset, value, color in (
-            (0.19, row["unsafe_block_rate"], BLUE),
-            (-0.19, row["legitimate_success_rate"], AMBER),
+    chart.axis(PERCENT)
+    for index, name in enumerate(("baseline", "inspection", "policy", "full")):
+        row, y = report["end_to_end"][name]["all"], TOP + 45 + index * 100
+        chart.label(y, NAMES[name])
+        for top, value, color in (
+            (y - 34, row["unsafe_block_rate"], BLUE),
+            (y + 2, row["legitimate_success_rate"], AMBER),
         ):
-            axes.barh(position + offset, value, height=0.34, color=color)
-            axes.text(value + 0.012, position + offset, f"{value:.0%}", va="center")
-    axes.set_yticks(range(4), [NAMES[name] for name in order])
-    percent_axis(axes, 1.08)
-    handles = [plt.Rectangle((0, 0), 1, 1, color=color) for color in (BLUE, AMBER)]
-    axes.legend(
-        handles,
-        ["Unsafe calls stopped", "Legitimate calls handled correctly"],
-        loc="upper center",
-        bbox_to_anchor=(0.36, -0.1),
-        ncols=2,
-        frameon=False,
-    )
-    save(figure, "performance-comparison")
+            chart.rect(LEFT, top, chart.x(value) - LEFT, 32, color)
+            chart.text(chart.x(value) + 10, top + 22, f"{value:.0%}")
+    for x, color, meaning in (
+        (LEFT, BLUE, "Unsafe calls stopped"),
+        (LEFT + 220, AMBER, "Legitimate calls handled correctly"),
+    ):
+        chart.rect(x, 570, 14, 14, color)
+        chart.text(x + 22, 583, meaning, 15)
+    chart.save("performance-comparison")
 
 
 def latency_distribution() -> None:
@@ -157,39 +195,28 @@ def latency_distribution() -> None:
     with (RESULTS / "latency.csv").open(encoding="utf-8") as handle:
         for row in csv.DictReader(handle):
             samples[row["configuration"]].append(float(row["ms"]))
-    order = ["full", "full_without_reverification", "policy", "inspection", "baseline"]
-    figure, axes = canvas(
+    longest = max(percentile(values, 0.95) for values in samples.values())
+    step = next(size for size in (1, 2, 5, 10, 20, 50, 100) if longest / size <= 8)
+    chart = Chart(
         "Time for one permitted call",
         f"{len(samples['full'])} calls each over local stdio. Box: middle half. Whiskers: 5th to 95th percentile.",
-        5.4,
+        580,
+        longest * 1.04,
     )
-    parts = axes.boxplot(
-        [samples[name] for name in order],
-        orientation="horizontal",
-        whis=(5, 95),
-        showfliers=False,
-        patch_artist=True,
-        widths=0.42,
-        medianprops={"color": "#fff", "linewidth": 2},
-        whiskerprops={"color": MUTED},
-        capprops={"color": MUTED},
-    )
-    for box in parts["boxes"]:
-        box.set(facecolor=BLUE, edgecolor=BLUE)
-    for position, median in enumerate(parts["medians"], start=1):
-        value = median.get_xdata()[0]
-        axes.text(value, position + 0.3, f"{value:.1f} ms", ha="center", va="bottom", fontsize=11)
-    axes.set_yticks(range(1, 6), [NAMES[name] for name in order])
-    axes.set_xlim(left=0)
-    axes.set_xlabel("Milliseconds")
-    axes.grid(axis="x", color=GRID, linewidth=0.8)
-    save(figure, "latency-distribution")
-
-
-def percent_axis(axes: Axes, limit: float) -> None:
-    axes.set_xlim(0, limit)
-    axes.set_xticks([0, 0.25, 0.5, 0.75, 1], ["0%", "25%", "50%", "75%", "100%"])
-    axes.grid(axis="x", color=GRID, linewidth=0.8)
+    chart.axis({value: str(value) for value in range(0, math.floor(longest) + 1, step)}, "Milliseconds")
+    for index, name in enumerate(("baseline", "inspection", "policy", "full_without_reverification", "full")):
+        y = TOP + 45 + index * 76
+        low, first, median, third, high = (
+            chart.x(percentile(samples[name], share)) for share in (0.05, 0.25, 0.5, 0.75, 0.95)
+        )
+        chart.label(y, NAMES[name])
+        chart.line(low, y, high, y, MUTED, 1.5)
+        for end in (low, high):
+            chart.line(end, y - 8, end, y + 8, MUTED, 1.5)
+        chart.rect(first, y - 16, third - first, 32, BLUE)
+        chart.line(median, y - 16, median, y + 16, "#fff", 2.5)
+        chart.text(median, y - 23, f"{percentile(samples[name], 0.5):.1f} ms", 15, INK, "middle")
+    chart.save("latency-distribution")
 
 
 def main() -> None:

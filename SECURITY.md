@@ -18,6 +18,6 @@ Only the latest release receives fixes.
 
 A malicious description that inspection does not recognize is a known limitation, not a vulnerability. Please open a [detection gap issue](https://github.com/MiladMohammadi-AI/mcp-shield/issues/new?template=detection_gap.yml) for it.
 
-## Known dependency advisory
+## Dependencies
 
-Checked on 29 December 2026: `pip-audit` reports CVE-2026-137940 for Pillow 13.0.0, and no fixed version exists yet. The flaw needs integer math on a crafted TIFF image. Pillow is only installed with the optional `charts` extra, draws charts from the project's own results, and never runs in the gateway. The CI audit covers the runtime and development dependencies, which have no known vulnerability.
+Checked on 29 December 2026: `pip-audit` and `npm audit` report no known vulnerability. CI repeats both for each pull request.

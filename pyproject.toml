@@ -43,7 +43,6 @@ dev = [
   "types-jsonschema==4.26.0.20261224",
   "pip-audit==2.10.1",
 ]
-charts = ["matplotlib==3.11.2", "pillow==13.0.0"]
 docs = ["mkdocs-material==9.8.3"]
 
 [project.scripts]

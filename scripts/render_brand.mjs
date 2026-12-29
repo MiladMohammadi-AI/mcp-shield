@@ -28,7 +28,7 @@ writeFileSync(out("logo-light.svg"), wordmark(light, "#0f1b30", "#4a5b75"));
 writeFileSync(out("logo-mark.svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${dark}</svg>\n`);
 const logo = `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${dark}</svg>`).toString("base64")}`;
 const shot = (name) => data(`docs/assets/screenshots/${name}.png`, "image/png");
-const chart = (name) => data(`docs/assets/charts/${name}.png`, "image/png");
+const chart = (name) => data(`docs/assets/charts/${name}.svg`, "image/svg+xml");
 const pct = (value) => `${Math.round(value * 100)}%`;
 const boxes = (names, size) =>
   `<div class="flow" style="font-size:${size}px">${names.map((name, index) => `${index ? '<i class="arrow"></i>' : ""}<div class="box ${index && index < names.length - 1 ? "on" : ""}">${name}</div>`).join("")}</div>`;

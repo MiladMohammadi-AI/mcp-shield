@@ -145,11 +145,11 @@ These are demonstrations. MCP Shield has no known production deployment.
 | Policy only | 32 of 100 | 100 of 100 | 11 of 11 |
 | **MCP Shield, all layers** | **57 of 100** | **98 of 100** | **0 of 11** |
 
-![Unsafe calls stopped and legitimate calls handled, by configuration](docs/assets/charts/performance-comparison.png)
+![Unsafe calls stopped and legitimate calls handled, by configuration](docs/assets/charts/performance-comparison.svg)
 
-**The weak spot is detection of new wording.** Inspection blocked 95% of the malicious tools used while writing the rules, but only 42% of unseen ones (95% confidence interval 30% to 54%). Treat it as a filter for known patterns. Policy and approval work without recognizing an attack.
+**The weak spot is detection of new wording.** Inspection blocked 95% of the malicious tools used while writing the rules, but only 42% of unseen ones (95% confidence interval 30% to 54%). Treat it as a filter for known patterns. Policy and approval work without recognizing an attack. Of the 43 unsafe calls that ran, none broke a policy rule or skipped a required approval: 35 went to poisoned tools that inspection missed, and 8 were misuse within the limits. [Every miss is listed.](results/MISSES.md)
 
-![Share of malicious tools blocked, by data set](docs/assets/charts/detection-by-set.png)
+![Share of malicious tools blocked, by data set](docs/assets/charts/detection-by-set.svg)
 
 The gateway raised the median time of a local call from 2.8 ms to 8.5 ms. In an earlier run on the same laptop, busy with other work, it went from 6.6 ms to 18.9 ms. See [methodology](docs/benchmark-methodology.md) and [all results](docs/results.md), including every miss.
 

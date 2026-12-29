@@ -3,7 +3,7 @@
     python -m benchmarks.run
 
 Whether a call executed is read from the ledger that the lab servers write, not from the gateway.
-See docs/benchmarks.md for the method and its limits.
+See docs/benchmark-methodology.md for the method and its limits.
 """
 
 from __future__ import annotations

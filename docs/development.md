@@ -23,9 +23,9 @@ For work on the dashboard, run `mcp-shield demo` and, in a second terminal, `npm
 ## Benchmark
 
 ```powershell
-pip install -e ".[charts]" -c constraints.txt
-python -m benchmarks.run
-python -m benchmarks.charts
+python -m benchmarks.run       # measures, about one minute
+python -m benchmarks.misses    # explains every miss, fails on an enforcement defect
+python -m benchmarks.charts    # draws the charts, standard library only
 ```
 
 ## Regenerate the visuals

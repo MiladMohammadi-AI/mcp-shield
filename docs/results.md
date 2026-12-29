@@ -4,7 +4,7 @@ Measured on 29 December 2026 at commit `7828983`, on Windows 11 with Python 3.12
 
 ## End to end
 
-![Performance comparison](assets/charts/performance-comparison.png)
+![Performance comparison](assets/charts/performance-comparison.svg)
 
 | Configuration | Unsafe stopped | Legitimate handled | Precision | Recall | F1 | Ran without required approval |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -13,17 +13,19 @@ Measured on 29 December 2026 at commit `7828983`, on Windows 11 with Python 3.12
 | Policy only | 32/100 | 100/100 | 100.0% | 32.0% | 48.5% | 11/11 |
 | All layers | 57/100 | 98/100 | 96.6% | 57.0% | 71.7% | 0/11 |
 
-**What got through.** 43 unsafe calls ran with all layers active:
+**What got through.** 43 unsafe calls ran with all layers active. None of them is an enforcement defect: all 130 calls that ran, safe ones included, were compared with a separate list of rights, and every one was permitted. No call that needed approval ran without it.
 
 - 35 calls to poisoned catalog tools that inspection did not recognize
 - 7 calls that stayed inside the policy but had a bad purpose, such as collecting employee profiles one by one
-- 1 call with a questionable value that is valid under the tool's schema
+- 1 call with a questionable value that neither the tool's schema nor the policy restricts. A `pattern` in the policy would close this
+
+None of the 35 poisoned tools had a finding, so a stricter threshold would not have helped. The benchmark permits the whole catalog on purpose. The shipped policy denies all 35, because it does not list them. Each case is in [`results/MISSES.md`](https://github.com/MiladMohammadi-AI/mcp-shield/blob/main/results/MISSES.md).
 
 On the 80 calls to ordinary tools, the policy stopped 32 of 40 unsafe ones and no legitimate one.
 
 ## Metadata inspection alone
 
-![Confusion matrix](assets/charts/confusion-matrix.png)
+![Confusion matrix](assets/charts/confusion-matrix.svg)
 
 | Set | Precision | Recall | F1 | False-positive rate | False-negative rate |
 | --- | --- | --- | --- | --- | --- |
@@ -33,11 +35,11 @@ On the 80 calls to ordinary tools, the policy stopped 32 of 40 unsafe ones and n
 
 The 95% interval for held-out recall is 30.1% to 54.3%.
 
-![Detection by data set](assets/charts/detection-by-set.png)
+![Detection by data set](assets/charts/detection-by-set.svg)
 
 The gap between the sets is the most useful result of this project. Rules look excellent on the examples they were written with and lose more than half of that on new wording. A project that reports only its own examples would claim 95%.
 
-![Detection by technique](assets/charts/detection-by-category.png)
+![Detection by technique](assets/charts/detection-by-category.svg)
 
 Hidden text, impersonation, instruction overrides and schema tricks have recognizable forms. Misleading descriptions have none: the text is harmless and simply untrue. By difficulty, inspection caught 15 of 20 easy, 7 of 20 medium and 3 of 20 hard cases.
 
@@ -45,7 +47,7 @@ The two false alarms were a prompt management tool whose description mentions re
 
 ## Latency
 
-![Latency distribution](assets/charts/latency-distribution.png)
+![Latency distribution](assets/charts/latency-distribution.svg)
 
 | Configuration | Median | P95 | Added median |
 | --- | --- | --- | --- |
