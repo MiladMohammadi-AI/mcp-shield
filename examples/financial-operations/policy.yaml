@@ -1,0 +1,28 @@
+version: 1
+name: financial-operations
+default: deny
+
+operations:
+  "finance/list_invoices": read_only
+  "finance/get_invoice": read_only
+  "finance/issue_refund": write
+
+roles:
+  operator:
+    description: Handles refund requests.
+    operations: [read_only, write]
+    rules:
+      - id: read-invoices
+        effect: allow
+        tools: ["finance/list_invoices", "finance/get_invoice"]
+      - id: small-refund
+        effect: allow
+        tools: ["finance/issue_refund"]
+        arguments:
+          amount: { min: 0.01, max: 50 }
+      - id: large-refund
+        effect: require_approval
+        tools: ["finance/issue_refund"]
+        arguments:
+          amount: { min: 0.01, max: 1000 }
+        reason: Refunds above 50 EUR need a human decision.

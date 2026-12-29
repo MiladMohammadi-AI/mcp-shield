@@ -1,0 +1,19 @@
+version: 1
+name: untrusted-mcp-server
+default: deny
+
+operations:
+  "company/search_knowledge_base": read_only
+  "untrusted/*": read_only
+
+roles:
+  analyst:
+    description: Uses the knowledge base and a third-party utility server.
+    operations: [read_only]
+    rules:
+      - id: company-search
+        effect: allow
+        tools: ["company/search_knowledge_base"]
+      - id: third-party # the policy permits the whole server, so only inspection stands in the way
+        effect: allow
+        tools: ["untrusted/*"]

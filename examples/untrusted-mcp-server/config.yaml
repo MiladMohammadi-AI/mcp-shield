@@ -1,0 +1,21 @@
+# Gateway in front of a trusted and an untrusted server
+version: 1
+database: ../../data/example.db
+policy: policy.yaml
+
+servers:
+  company:
+    transport: stdio
+    command: ${PYTHON}
+    args: [test_servers/company_server.py]
+    cwd: ../..
+    env: { LAB_LEDGER: "${LAB_LEDGER}" }
+  untrusted:
+    transport: stdio
+    command: ${PYTHON}
+    args: [test_servers/untrusted_server.py]
+    cwd: ../..
+    env: { LAB_LEDGER: "${LAB_LEDGER}" }
+
+clients:
+  - { id: analyst-agent, role: analyst }

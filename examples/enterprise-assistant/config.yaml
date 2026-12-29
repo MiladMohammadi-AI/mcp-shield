@@ -1,0 +1,15 @@
+# Gateway for an internal knowledge assistant
+version: 1
+database: ../../data/example.db
+policy: policy.yaml
+
+servers:
+  company:
+    transport: stdio
+    command: ${PYTHON}
+    args: [test_servers/company_server.py]
+    cwd: ../..
+    env: { LAB_LEDGER: "${LAB_LEDGER}" }
+
+clients:
+  - { id: analyst-agent, role: analyst }
