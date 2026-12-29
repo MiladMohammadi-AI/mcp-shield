@@ -46,7 +46,7 @@ The agent may be manipulated, so checks inside it are weak. A gateway also works
 Look up the tool and its status, validate arguments, evaluate the policy, read the tool definition again, use up an approval if one is needed, write the decision, execute.
 
 **3. Why is the policy evaluated before the tool definition is read again?**
-A denied call should not cause a request to the server. The definition is checked late, so the gap to the execution stays small.
+A denied call should not cause a request to the server. The definition is checked late, so the gap to the execution stays small. The policy is then evaluated once more, in case it was reloaded during that check.
 
 **4. Why is everything in one process?**
 The check and the execution belong together. A separate service would need its own authentication and could fail between both steps.

@@ -176,6 +176,24 @@ describe("threat detection", () => {
 });
 
 describe("other states", () => {
+  it.each(["", "approvals", "threats", "tools", "audit", "policy", "playground", "benchmark", "health"])(
+    "shows loading and then the problem with a retry: /%s",
+    async (area) => {
+      let answer: () => void = () => {};
+      const waiting = new Promise<void>((resolve) => (answer = resolve));
+      vi.stubGlobal("fetch", async (url: string) => {
+        if (url.startsWith("/api/session")) return Response.json(routes["GET /api/session"]?.(null).body);
+        await waiting;
+        return Response.json({ detail: "Database is locked" }, { status: 500 });
+      });
+      open(`/${area}`);
+      expect(await screen.findByRole("status", { name: "Loading" })).toBeInTheDocument();
+      answer();
+      expect((await screen.findAllByText("Database is locked")).length).toBeGreaterThan(0);
+      expect(screen.getAllByRole("button", { name: "Try again" }).length).toBeGreaterThan(0);
+    },
+  );
+
   it("keeps the playground out of real gateways", async () => {
     routes["GET /api/session"] = () => ({ body: { id: "a", access: "admin", demo: false, version: "1" } });
     open("/playground");

@@ -80,6 +80,8 @@ jobs:
         with: { persist-credentials: false, fetch-depth: 0 }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version: "3.12" }
+      # The audit also covers pip itself, and the preinstalled version can be outdated.
+      - run: python -m pip install --upgrade pip
       - run: python -m pip install ".[dev]" -c constraints.txt
       # Covers the runtime and test dependencies. Pillow is only in the optional chart extra, see SECURITY.md.
       - run: pip-audit --skip-editable

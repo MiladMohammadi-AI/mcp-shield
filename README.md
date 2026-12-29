@@ -173,7 +173,7 @@ npm --prefix frontend test     # dashboard components
 python -m benchmarks.run       # regenerates everything in results/
 ```
 
-The backend suite has 303 tests and 96% coverage including branches, measured on Windows 11 with Python 3.12. More in [security testing](docs/security-testing.md) and [development](docs/development.md).
+The backend suite has 303 tests and 96% coverage including branches, measured on Windows 11 with Python 3.12 and on Ubuntu 26.04 with Python 3.14. More in [security testing](docs/security-testing.md) and [development](docs/development.md).
 
 ## Project structure
 
