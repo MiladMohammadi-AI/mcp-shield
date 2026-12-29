@@ -74,7 +74,7 @@ const slides = [
    <div class="stat"><b>${full.sign_off_missing} of ${full.sign_off_needed}</b><span>sensitive calls ran without the required approval</span></div>
    <div class="stat"><b>${pct(holdout.recall)}</b><span>of unseen poisoned tools caught by pattern rules alone</span></div></div>
    <img src="${chart("detection-by-set")}" style="width:92%;margin-top:40px;border-radius:12px">
-   <p class="muted" style="font-size:25px;margin-top:22px">Median time per call rose from ${latency.baseline.median_ms.toFixed(1)} to ${latency.full.median_ms.toFixed(1)} ms on a busy laptop.</p>`,
+   <p class="muted" style="font-size:25px;margin-top:22px">Median time per call rose from ${latency.baseline.median_ms.toFixed(1)} to ${latency.full.median_ms.toFixed(1)} ms on one laptop.</p>`,
   `<h2>What I learned, and what it cannot do</h2>
    <ul style="margin-top:48px"><li>Rules that scored ${pct(report.detection.development.overall.recall)} on my own examples caught ${pct(holdout.recall)} of unseen ones. Measure on data you did not tune on.</li><li>Policy does not need to recognize an attack. On its own it stopped ${report.end_to_end.policy.calls.tp} of ${report.end_to_end.policy.calls.unsafe} unsafe calls to ordinary tools.</li><li>Tool results are not inspected, and an allowed tool can still be misused within its limits.</li><li>Synthetic tests do not prove real-world security.</li></ul>
    <p style="margin-top:56px;font-size:38px;color:var(--ink);font-weight:600">Which agent actions should never run without a person?</p>

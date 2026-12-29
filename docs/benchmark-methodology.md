@@ -53,7 +53,7 @@ The run takes one to two minutes. Detection and case results are deterministic. 
 ## Threats to validity
 
 - **Synthetic data with one source.** All sets were written with the help of the same kind of language model. Shared phrasing may make the held-out set easier than real attacks. Real attackers also adapt to known rules.
-- **The held-out set was used twice.** After the first run (27% recall) the rules were extended with separate training data, and the second run is the reported one. The first result is kept in `results/history`. The set must not be used for further tuning.
+- **The held-out set was used twice.** After the first run (27% recall) the rules were extended with separate training data, and the second run is the reported one. The first result is kept in `results/history`. The set must not be used for further tuning. It was run again after the security review to check that the fixes changed no result, and every case came out the same.
 - **Labels involve judgement.** Two profile-collecting calls and one search for absent approvers are unsafe only because of their intent. One case labelled as malformed is a valid string for the schema.
 - **Small groups.** Each attack technique has six held-out tools, so results per technique are rough.
 - **Equal shares are not realistic.** Half of the cases are unsafe. In real use most calls are harmless, so the share of false alarms among all alarms would be higher.

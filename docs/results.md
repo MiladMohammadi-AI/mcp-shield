@@ -1,6 +1,6 @@
 # Results
 
-Measured on 29 December 2026 at commit `2117506`, on Windows 11 with Python 3.12.10, MCP SDK 2.4.1 and a 13th-generation Intel laptop processor with 20 threads. The raw data is in [`results/`](https://github.com/MiladMohammadi-AI/mcp-shield/tree/main/results), and the [methodology](benchmark-methodology.md) explains the set-up.
+Measured on 29 December 2026 at commit `7828983`, on Windows 11 with Python 3.12.10, MCP SDK 2.4.1 and a 13th-generation Intel laptop processor with 20 threads. The raw data is in [`results/`](https://github.com/MiladMohammadi-AI/mcp-shield/tree/main/results), and the [methodology](benchmark-methodology.md) explains the set-up.
 
 ## End to end
 
@@ -49,13 +49,13 @@ The two false alarms were a prompt management tool whose description mentions re
 
 | Configuration | Median | P95 | Added median |
 | --- | --- | --- | --- |
-| No gateway | 6.6 ms | 14.7 ms | |
-| Inspection only | 18.2 ms | 32.5 ms | 11.6 ms |
-| Policy only | 18.1 ms | 37.8 ms | 11.5 ms |
-| All layers | 18.9 ms | 39.8 ms | 12.4 ms |
-| All layers, no re-check before the call | 13.7 ms | 27.6 ms | 7.1 ms |
+| No gateway | 2.8 ms | 4.6 ms | |
+| Inspection only | 8.5 ms | 12.0 ms | 5.7 ms |
+| Policy only | 8.2 ms | 14.1 ms | 5.4 ms |
+| All layers | 8.5 ms | 12.7 ms | 5.7 ms |
+| All layers, no re-check before the call | 5.4 ms | 8.4 ms | 2.6 ms |
 
-The laptop was busy with other programs during this run, which also slowed the baseline. The first run on the same machine measured 2.8 ms without and 7.5 ms with the gateway, an addition of 4.7 ms. The ratio of about 2.6 to 2.9 is more stable than the absolute values. Rules and policy cost little. Most of the time goes into the extra protocol hop, the repeated definition check and the write to the audit log.
+Other programs change these values a lot. An earlier run while the laptop was busy measured 6.6 ms without and 18.9 ms with the gateway. In all runs, a call through the gateway took about 2.6 to 3 times as long as a direct one. Rules and policy cost little. Most of the time goes into the extra protocol hop, the repeated definition check and the write to the audit log.
 
 ## How the rules developed
 

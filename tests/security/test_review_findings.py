@@ -16,6 +16,7 @@ from fastapi.testclient import TestClient
 from mcp_shield.api import create_app
 from mcp_shield.audit import AuditFilter
 from mcp_shield.audit.redaction import redact
+from mcp_shield.cli import _printable
 from mcp_shield.config import load_config
 from mcp_shield.gateway import ShieldGateway
 from mcp_shield.gateway.registry import ToolStatus
@@ -384,3 +385,33 @@ def test_agent_endpoint_limits_request_size(make_config: ConfigFactory, tokens: 
         agent = {"Authorization": f"Bearer {tokens['OPERATOR']}"}
         assert client.post("/mcp", content=b"x").status_code == 401
         assert client.post("/mcp", content=b"x" * 1_100_000, headers=agent).status_code == 413
+
+
+async def test_result_content_in_an_error_is_not_stored(
+    make_config: ConfigFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async with ShieldGateway(make_config("company")) as gateway:
+        client = await gateway.connections["company"].ensure()
+
+        async def malformed(*_: Any) -> None:
+            raise ValueError("invalid result: Jane Doe, salary 91000")
+
+        monkeypatch.setattr(client.session, "call_tool", malformed)
+        outcome = await gateway.call_tool(ANALYST, OFFICE, {"city": "berlin"})
+        assert outcome.reason is ReasonCode.UPSTREAM_ERROR
+        stored = gateway.audit.search(AuditFilter(), limit=50)[0]
+    assert stored
+    assert "Jane Doe" not in repr(stored) + repr(outcome)
+
+
+def test_terminal_output_escapes_control_characters() -> None:
+    assert _printable("safe\x1b[2K\nname") == "safe\\u{1b}[2K\\u{a}name"
+
+
+def test_tool_with_a_slash_can_be_accepted(make_config: ConfigFactory, tokens: dict[str, str]) -> None:
+    with TestClient(create_app(make_config("company")), base_url="http://127.0.0.1") as client:
+        reviewer = {"Authorization": f"Bearer {tokens['REVIEWER']}"}
+        body = {"fingerprint": "0" * 64}
+        for path in ("docs/search", "docs%2Fsearch"):
+            response = client.post(f"/api/tools/company/{path}/trust", json=body, headers=reviewer)
+            assert (response.status_code, response.json()["detail"]) == (404, "No such tool.")

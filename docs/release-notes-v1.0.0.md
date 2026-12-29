@@ -7,7 +7,7 @@ MCP Shield is a security gateway between AI agents and MCP servers. This is the 
 ## Highlights
 
 - **Works with existing MCP clients** over stdio and Streamable HTTP, without changes to the agent
-- **Tool inspection** with 23 explainable rules, and blocking of tools that change after they were trusted
+- **Tool inspection** with 24 explainable rules, and blocking of tools that change after they were trusted
 - **Least-privilege policy** in YAML with roles and limits on argument values
 - **Human approval** that covers one exact call and works once
 - **Audit log and dashboard** with search, export and a playground

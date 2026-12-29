@@ -6,7 +6,7 @@ A rule with `effect: require_approval`, or a tool of class `sensitive`, holds th
 
 ## What an approval covers
 
-The gateway computes a SHA-256 fingerprint over the client, its role, the tool, the tool's full definition and the exact arguments. If any of them changes, the approval does not fit.
+The gateway computes a SHA-256 fingerprint over the client, its role, the tool, the tool's full definition and the exact arguments. If any of them changes, the approval does not fit. Numbers are compared by value, so `400` and `400.0` are the same.
 
 | Property | How it is enforced |
 | --- | --- |

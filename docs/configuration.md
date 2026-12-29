@@ -40,6 +40,7 @@ console:                          # people
 | `approval.wait_seconds` | `0` | How long a held call stays open before the agent is told to retry |
 | `approval.max_pending_per_client` | `20` | Open requests per agent |
 | `limits.connect_timeout_seconds` | `20` | Time to start or reach a server |
+| `limits.list_timeout_seconds` | `10` | Time to read the tool list of a server |
 | `limits.call_timeout_seconds` | `30` | Time for one tool call |
 | `limits.max_argument_bytes` | `65536` | Largest argument object |
 | `http.allowed_hosts` | localhost names | Accepted `Host` headers, a protection against DNS rebinding |
@@ -50,8 +51,8 @@ console:                          # people
 
 | Access | Can |
 | --- | --- |
-| `viewer` | Read everything and test policies |
-| `reviewer` | Also approve or reject calls, accept tools and start discovery |
+| `viewer` | Read everything and evaluate calls against the running policy |
+| `reviewer` | Also approve or reject calls, accept tools, start discovery and test policy drafts |
 | `admin` | Also reload the policy file |
 
 ## Production notes

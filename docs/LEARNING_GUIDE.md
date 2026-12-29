@@ -119,7 +119,7 @@ The servers refuse some malformed calls themselves. A call counts as stopped if 
 Blocking everything would stop all attacks. The number shows what security costs in use. Two harmless tools were blocked by mistake.
 
 **26. What does the latency consist of?**
-The extra hop, a second `tools/list` for the change check and a database write. Rules and policy are fast. Absolute values changed between runs because the laptop was busy, so the ratio is more reliable.
+The extra hop, a second `tools/list` for the change check and a database write. Rules and policy are fast. Absolute values depend on how busy the laptop is: 2.8 to 8.5 ms in the last run, 6.6 to 18.9 ms in a busy one. The ratio of about 3 is more reliable.
 
 ### Debugging and testing
 
@@ -130,7 +130,7 @@ Open the event in the audit log. Compare the arguments, check whether the approv
 The lab servers write their own log. Tests count its entries and do not trust the gateway's answer.
 
 **29. Describe a bug you found.**
-Two parallel refreshes of the tool list could overtake each other, so an old list could overwrite a new one. A lock per server fixed it. Another one: an expired approval was reported as already used, because expiry was checked too late.
+Two parallel refreshes of the tool list could overtake each other, so an old list could overwrite a new one. A lock per server fixed it. A worse one came from the MCP SDK: when a server answered in a certain way, the SDK sent the same approved call up to eleven times. The gateway now sends each call itself, once. Another one: an expired approval was reported as already used, because expiry was checked too late.
 
 **30. A server hangs during a call. What happens?**
 The call times out after 30 seconds. The gateway reports `upstream_error` and "may have run", logs it as unknown and does not repeat it.

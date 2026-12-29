@@ -8,7 +8,7 @@ Use only what you can explain. The [learning guide](LEARNING_GUIDE.md) prepares 
 
 ## Resume bullet points
 
-- Built a fail-closed MCP gateway with the official Python SDK (stdio and Streamable HTTP) that validates, authorizes and logs every tool call, covered by 255 automated tests with 96% coverage.
+- Built a fail-closed MCP gateway with the official Python SDK (stdio and Streamable HTTP) that validates, authorizes and logs every tool call, covered by 303 automated tests with 96% coverage.
 - Designed single-use human approvals bound to a SHA-256 fingerprint of client, tool definition and arguments. Tests show one execution under parallel retries.
 - Evaluated four configurations on 200 held-out synthetic calls: unsafe calls stopped rose from 8 to 57 of 100, with 98 of 100 legitimate calls handled correctly. Reported 42% recall on unseen poisoned tools compared with 95% on development data.
 

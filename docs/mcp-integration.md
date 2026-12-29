@@ -15,7 +15,7 @@ Most desktop MCP clients accept a command. Replace the entries for your real ser
 }
 ```
 
-The client is identified by how the gateway was started, so no token is needed. To approve calls, run `mcp-shield serve` with the same configuration file next to it. Both processes share the database.
+The client is identified by how the gateway was started, so no token is needed. To approve calls, run `mcp-shield serve` with the same configuration file next to it. Both processes share the database, and decisions made in one apply to the next call in the other.
 
 ## Connect an agent over HTTP
 

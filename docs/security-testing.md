@@ -27,9 +27,14 @@ All tests use local servers and synthetic data. No test contacts an external sys
 | Changed metadata | Blocked until accepted, approvals become invalid | `test_changed_tool_is_hidden_and_blocked_until_accepted`, `test_metadata_change_invalidates_an_approval` |
 | Broken audit log or policy engine | Nothing runs | `test_nothing_runs_when_the_audit_log_is_broken`, `test_nothing_runs_when_policy_evaluation_crashes` |
 | Secret redaction | Not found in the raw database file | `test_secrets_in_arguments_do_not_reach_the_database` |
+| Findings of the security review | None of the 23 defects comes back | `tests/security/test_review_findings.py` |
 | Legitimate calls | Executed once and logged | `test_legitimate_call_executes_and_is_audited` |
 
 Tests named without a file are in `tests/security/test_pipeline.py`. The integration tests repeat the main paths with the official SDK client over stdio and HTTP.
+
+## Security review
+
+Before the release candidate, a separate review tried to break the gateway with working exploits. It confirmed 23 defects. Three were serious: the SDK could send one approved call several times, a database error could leave a changed tool trusted, and on Windows a crafted dashboard address could make the gateway contact a network share. All were fixed. The [final report](FINAL_REPORT.md) lists them. The review was done with an AI tool, so it does not replace an audit by an independent person.
 
 ```powershell
 pytest tests/security

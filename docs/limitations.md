@@ -11,7 +11,7 @@
 - **Redaction knows formats and key names.** Other secrets are stored as they are.
 - **Tokens are static.** There is no expiry, rotation or OAuth.
 - **A short gap remains** between the last check of a tool definition and the call.
-- **Regular expressions in a hostile schema** can slow the gateway down.
+- **Some schemas are refused.** Calls are denied if checking the arguments takes more than 0.5 seconds, or if a schema combines `unevaluatedProperties` with `patternProperties`.
 
 ## Function
 

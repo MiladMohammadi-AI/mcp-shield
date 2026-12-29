@@ -59,12 +59,14 @@ A `sensitive` tool always needs approval, even if a rule says `allow`.
 | Condition | Meaning |
 | --- | --- |
 | `equals`, `one_of` | Exact value, or one of a list |
-| `pattern` | Regular expression that must match the whole text |
+| `pattern` | Regular expression that must match the whole text, up to 1000 characters long |
 | `min`, `max` | Numeric limits |
 | `max_length` | Longest text |
 | `optional: true` | The rule still matches if the argument is missing |
 
-All conditions of a rule must hold. Conditions apply to top-level arguments. An argument the tool's schema does not declare is rejected before the policy runs, unless the schema states that it accepts extra ones.
+All conditions of a rule must hold. If a condition cannot be checked, for example because a number arrives as text or a pattern takes too long, a permitting rule does not match and a deny rule does. Neither fails open. A missing argument without `optional: true` means that the rule does not match, so list it as optional in a deny rule that should hold without it.
+
+ Conditions apply to top-level arguments. An argument the tool's schema does not declare is rejected before the policy runs, unless the schema states that it accepts extra ones.
 
 ## Test and activate a change
 

@@ -9,9 +9,9 @@ Status of the phases in the [roadmap](ROADMAP.md), 29 December 2026. Evidence pe
 | 3. Gateway | Done |
 | 4. API and dashboard | Done |
 | 5. Examples | Done |
-| 6. Evaluation | Done. The held-out set has been used twice and must not be used for tuning |
+| 6. Evaluation | Done. The held-out set has been used for two versions of the rules and must not be used for tuning |
 | 7. Delivery | Done, except that the container was never built, because Docker is not available on the development machine |
-| 8. Review | Done. Waiting for the maintainer's approval to push, tag and publish |
+| 8. Review | Done. A security review confirmed 23 defects, all fixed and tested. Waiting for the maintainer's approval to push, tag and publish |
 
 ## Next steps for the maintainer
 

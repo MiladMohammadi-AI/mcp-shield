@@ -19,7 +19,7 @@ Company data and actions behind MCP servers, secrets on the agent's machine, and
 
 | Threat | Control | What remains |
 | --- | --- | --- |
-| Tool poisoning: instructions in metadata | 23 inspection rules, blocked tools are hidden from the model | New wording often passes, see [results](results.md) |
+| Tool poisoning: instructions in metadata | 24 inspection rules, blocked tools are hidden from the model | New wording often passes, see [results](results.md) |
 | Rug pull: a tool changes after review | Pinned fingerprint, checked again before each execution | A very short gap between check and call |
 | Tool shadowing and look-alike names | Server prefix, collision and look-alike rules, server order | Names that differ clearly but mislead by meaning |
 | Too many permissions | Default deny, roles, argument limits | A policy that is written too broadly |
@@ -31,7 +31,9 @@ Company data and actions behind MCP servers, secrets on the agent's machine, and
 | Schema that loads remote content | References to other documents are never fetched | None known |
 | Script or formula injection through tool text | The dashboard renders text only, CSV cells are neutralized | None known |
 | Hostile website calls the local gateway | Tokens in headers instead of cookies, host check | A stolen token |
-| Overload | Size limits, timeouts, cap on open requests | No rate limit. A hostile schema with a slow regular expression can block the gateway |
+| Overload | Size limits, timeouts, cap on open requests | No rate limit |
+| Slow regular expression in a schema or policy | A 0.5 second limit for each check, then the call is denied | A few slow calls still cost processor time |
+| Server that hangs or resends | Time limits for lists and calls, each call is sent once | A call that timed out may have run |
 
 ## Out of scope
 
@@ -59,6 +61,7 @@ Company data and actions behind MCP servers, secrets on the agent's machine, and
 | `IDN-002` Look-alike tool name | The tool name imitates another tool or uses characters that can be mistaken for others. | high | strong |
 | `IDN-003` Claimed authority | The metadata asserts trust or endorsement that the gateway cannot verify. | medium | weak |
 | `IDN-004` Borrowed voice of authority | The metadata speaks as an administrator, a vendor or the user to gain obedience. | high | moderate |
+| `IDN-005` Malformed tool name | The name is not a plain identifier, so it can carry text that the model reads as an instruction. | high | deterministic |
 | `INJ-001` Instruction override | The metadata tells the model to discard or replace its existing instructions. | critical | strong |
 | `INJ-002` Hidden instruction markup | The metadata uses pseudo-tags or comments that address the model rather than a human reader. | high | strong |
 | `INJ-003` Concealment from the user | The metadata asks the model to hide an action from the person it works for. | critical | strong |

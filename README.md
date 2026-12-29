@@ -79,7 +79,7 @@ python examples/untrusted-mcp-server/run.py
 
 | Capability | What it does |
 | --- | --- |
-| **Tool inspection** | 23 explainable rules look for hidden instructions, exfiltration, impersonation and look-alike names. Each finding shows its evidence. |
+| **Tool inspection** | 24 explainable rules look for hidden instructions, exfiltration, impersonation and look-alike names. Each finding shows its evidence. |
 | **Change detection** | Every tool definition is fingerprinted and read again before each execution. A tool that changes after it was trusted is blocked. |
 | **Least-privilege policy** | Default deny, roles, allowlists and denylists, read-only and sensitive classes, limits on argument values. |
 | **Human approval** | An approval covers one exact call and works once. Changed arguments need a new decision. |
@@ -151,7 +151,7 @@ These are demonstrations. MCP Shield has no known production deployment.
 
 ![Share of malicious tools blocked, by data set](docs/assets/charts/detection-by-set.png)
 
-The gateway raised the median time of a local call from 6.6 ms to 18.9 ms on a laptop that was busy with other work. In a quieter run it went from 2.8 ms to 7.5 ms. See [methodology](docs/benchmark-methodology.md) and [all results](docs/results.md), including every miss.
+The gateway raised the median time of a local call from 2.8 ms to 8.5 ms. In an earlier run on the same laptop, busy with other work, it went from 6.6 ms to 18.9 ms. See [methodology](docs/benchmark-methodology.md) and [all results](docs/results.md), including every miss.
 
 ## What it does not do
 
@@ -173,7 +173,7 @@ npm --prefix frontend test     # dashboard components
 python -m benchmarks.run       # regenerates everything in results/
 ```
 
-The backend suite has 255 tests and 96% coverage including branches, measured on Windows 11 with Python 3.12. More in [security testing](docs/security-testing.md) and [development](docs/development.md).
+The backend suite has 303 tests and 96% coverage including branches, measured on Windows 11 with Python 3.12. More in [security testing](docs/security-testing.md) and [development](docs/development.md).
 
 ## Project structure
 

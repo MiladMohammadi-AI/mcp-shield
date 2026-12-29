@@ -1,6 +1,6 @@
 # API reference
 
-The gateway serves a REST API under `/api`. Every request except the health check needs `Authorization: Bearer <console token>`. The machine-readable description is at `/api/openapi.json`.
+The gateway serves a REST API under `/api`. Every request except the health check needs `Authorization: Bearer <console token>`. The machine-readable description is at `/api/openapi.json` and needs a token too.
 
 | Method and path | Access | Purpose |
 | --- | --- | --- |
@@ -20,8 +20,8 @@ The gateway serves a REST API under `/api`. Every request except the health chec
 | `GET /api/audit/{event_id}` | viewer | One event and all related ones |
 | `GET /api/audit/export?format=csv` | viewer | Export as `csv` or `json` |
 | `GET /api/policy` | viewer | Policy file and permission matrix |
-| `POST /api/policy/validate` | viewer | Check a draft |
-| `POST /api/policy/simulate` | viewer | Evaluate a call without running it |
+| `POST /api/policy/validate` | reviewer | Check a draft |
+| `POST /api/policy/simulate` | viewer | Evaluate a call without running it. Sending a draft policy needs reviewer |
 | `POST /api/policy/reload` | admin | Load the policy file again |
 | `GET /api/benchmark` | viewer | Stored benchmark results |
 | `GET /api/playground` | viewer | Demo scenarios, demo mode only |
@@ -35,6 +35,8 @@ Audit filters: `search`, `type`, `decision`, `client_id`, `tool_ref`, `correlati
 | 403 | The token has too little access |
 | 404 | No such item, or demo mode is off |
 | 409 | The item changed in the meantime, for example an expired request |
+| 411 | The body was sent in chunks, without a `Content-Length` |
+| 413 | The request is larger than 1 MB |
 | 422 | Invalid input |
 
 The MCP endpoint for agents is `/mcp`. See [MCP integration](mcp-integration.md).
