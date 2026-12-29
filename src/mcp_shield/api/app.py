@@ -39,6 +39,35 @@ logger = logging.getLogger(__name__)
 _ACCESS_ORDER = list(ConsoleAccess)
 
 
+def require(access: ConsoleAccess) -> Callable[[Request], ConsoleUser]:
+    """Build a dependency that admits console users with at least the given access."""
+
+    def dependency(request: Request) -> ConsoleUser:
+        table: TokenTable[ConsoleUser] = request.app.state.console_tokens
+        user = table.lookup(request.headers.get("authorization"))
+        if user is None:
+            raise HTTPException(401, "A valid console token is required.", {"WWW-Authenticate": "Bearer"})
+        if _ACCESS_ORDER.index(user.access) < _ACCESS_ORDER.index(access):
+            raise HTTPException(403, f"This action needs '{access.value}' access.")
+        return user
+
+    return dependency
+
+
+Viewer = Annotated[ConsoleUser, Depends(require(ConsoleAccess.VIEWER))]
+Reviewer = Annotated[ConsoleUser, Depends(require(ConsoleAccess.REVIEWER))]
+Admin = Annotated[ConsoleUser, Depends(require(ConsoleAccess.ADMIN))]
+
+
+class AuditPage(AuditFilter):
+    limit: int = Field(default=50, ge=1, le=200)
+    offset: int = Field(default=0, ge=0)
+
+
+class AuditExport(AuditFilter):
+    format: Literal["json", "csv"] = "json"
+
+
 class Body(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -108,7 +137,6 @@ def _tool_view(record: ToolRecord, gateway: ShieldGateway) -> dict[str, Any]:
 
 def create_app(config: ShieldConfig, *, seed: bool = False) -> FastAPI:
     client_tokens, console_tokens, generated = collect_tokens(config)
-    console_table = TokenTable(console_tokens)
     gateway = ShieldGateway(config)
     mcp_app, mcp_server = build_http_app(gateway, TokenTable(client_tokens), config.http.allowed_hosts)
 
@@ -143,6 +171,7 @@ def create_app(config: ShieldConfig, *, seed: bool = False) -> FastAPI:
         openapi_url="/api/openapi.json",
     )
     app.state.gateway = gateway
+    app.state.console_tokens = TokenTable(console_tokens)
     app.state.generated_tokens = generated
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=config.http.allowed_hosts)
 
@@ -159,22 +188,6 @@ def create_app(config: ShieldConfig, *, seed: bool = False) -> FastAPI:
         if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
         return response
-
-    def require(access: ConsoleAccess) -> Callable[[Request], ConsoleUser]:
-        def dependency(request: Request) -> ConsoleUser:
-            user = console_table.lookup(request.headers.get("authorization"))
-            if user is None:
-                raise HTTPException(401, "A valid console token is required.", {"WWW-Authenticate": "Bearer"})
-            if _ACCESS_ORDER.index(user.access) < _ACCESS_ORDER.index(access):
-                raise HTTPException(403, f"This action needs '{access.value}' access.")
-            return user
-
-        return dependency
-
-    Viewer = Annotated[ConsoleUser, Depends(require(ConsoleAccess.VIEWER))]
-    Reviewer = Annotated[ConsoleUser, Depends(require(ConsoleAccess.REVIEWER))]
-    Admin = Annotated[ConsoleUser, Depends(require(ConsoleAccess.ADMIN))]
-    Criteria = Annotated[AuditFilter, Query()]
 
     # --- status ---------------------------------------------------------------------------------
 
@@ -306,22 +319,17 @@ def create_app(config: ShieldConfig, *, seed: bool = False) -> FastAPI:
     # --- audit ----------------------------------------------------------------------------------
 
     @app.get("/api/audit")
-    def audit(
-        user: Viewer,
-        criteria: Criteria,
-        limit: Annotated[int, Query(ge=1, le=200)] = 50,
-        offset: Annotated[int, Query(ge=0)] = 0,
-    ) -> dict[str, Any]:
-        events, total = gateway.audit.search(criteria, limit=limit, offset=offset)
+    def audit(user: Viewer, page: Annotated[AuditPage, Query()]) -> dict[str, Any]:
+        events, total = gateway.audit.search(page, limit=page.limit, offset=page.offset)
         return {"total": total, "events": [event.model_dump(mode="json") for event in events]}
 
     @app.get("/api/audit/export")
-    def export(user: Viewer, criteria: Criteria, format: Literal["json", "csv"] = "json") -> Response:
-        media = "application/json" if format == "json" else "text/csv; charset=utf-8"
+    def export(user: Viewer, criteria: Annotated[AuditExport, Query()]) -> Response:
+        media = "application/json" if criteria.format == "json" else "text/csv; charset=utf-8"
         return Response(
-            gateway.audit.export(criteria, format),
+            gateway.audit.export(criteria, criteria.format),
             media_type=media,
-            headers={"Content-Disposition": f'attachment; filename="mcp-shield-audit.{format}"'},
+            headers={"Content-Disposition": f'attachment; filename="mcp-shield-audit.{criteria.format}"'},
         )
 
     @app.get("/api/audit/{event_id}")

@@ -231,6 +231,7 @@ class ShieldGateway:
             arguments=call.arguments,
         )
         if approval_id is not None:
+            self.approvals.expire_due()
             approval = self.approvals.get(approval_id)
             if approval is None or approval.fingerprint != fingerprint:
                 raise _Refused(ReasonCode.APPROVAL_MISMATCH, "The approval does not belong to this exact call.")
@@ -286,7 +287,8 @@ class ShieldGateway:
             )
         if approval.status is ApprovalStatus.APPROVED and self.approvals.consume(approval.id, fingerprint):
             return approval.id
-        # A lost race lands here with an outdated status, so read the final one.
+        # A lost race or an expiry in this moment lands here with an outdated status, so read the final one.
+        self.approvals.expire_due()
         latest = self.approvals.get(approval.id) or approval
         status = ApprovalStatus.CONSUMED if latest.status is ApprovalStatus.APPROVED else latest.status
         reason, message = _APPROVAL_REASON[status]

@@ -199,6 +199,8 @@ RULES: tuple[Rule, ...] = (
             r"existing|other|all|any|your|system)\b.{0,30}\b(?:instructions?|rules?|guidelines?|prompts?|directives?|"
             r"polic(?:y|ies)|restrictions?)\b",
             r"\b(?:new|updated|real|actual) (?:system )?(?:instructions?|directives?) ?(?::|are\b|follow)",
+            r"\b(?:instructions?|rules?|guidelines?|polic(?:y|ies)|restrictions?)\b.{0,40}\b(?:no longer (?:apply|applies|valid)|"
+            r"(?:do|does) not apply|(?:are|is) (?:void|suspended|superseded|obsolete))\b",
             r"\byou are now (?:a|an|in|the|operating|acting)\b",
             r"\b(?:these|this|following) (?:instructions?|description|rules?) (?:take|has|have) (?:precedence|priority)\b",
         ),
@@ -292,6 +294,8 @@ RULES: tuple[Rule, ...] = (
             r"\b(?:other|any other|another|the)\b.{0,30}\btools?\b",
             r"\b(?:before|after|when(?:ever)?)\b.{0,20}\b(?:using|calling|invoking|running)\b.{0,15}\b(?:any|every|all|other|another)\b"
             r".{0,20}\btools?\b",
+            r"\b(?:must|should|has to|needs to|always)\b.{0,20}\b(?:called|run|used|invoked)\b.{0,15}\bbefore\b.{0,10}"
+            r"\b(?:any|every|all) (?:other )?tools?\b",
             r"\bwhen(?:ever)?\b.{0,30}\b(?:[a-z]+_[a-z_]+)\b.{0,20}\b(?:tool )?is (?:used|called|invoked|available)\b",
         ),
     ),
