@@ -11,12 +11,12 @@ Status of the phases in the [roadmap](ROADMAP.md), 29 December 2026. Evidence pe
 | 5. Examples | Done |
 | 6. Evaluation | Done. The held-out set has been used for two versions of the rules and must not be used for tuning |
 | 7. Delivery | Done. The container was built, started and tested in CI |
-| 8. Review | Done. A security review confirmed 23 defects, all fixed and tested. Waiting for an independent review, then for the maintainer's approval to merge, tag and publish |
+| 8. Review | Done. A security review confirmed 23 defects, all fixed and tested. An independent review is still open ([#7](https://github.com/MiladMohammadi-AI/mcp-shield/issues/7)) |
+| 9. Release | Version 1.0.0 |
 
 ## Next steps for the maintainer
 
 1. Work through the [learning guide](LEARNING_GUIDE.md).
-2. Review and merge the pull request.
-3. Enter the [repository settings](DISCOVERABILITY.md).
-4. Tag `v1.0.0` and publish the [release notes](release-notes-v1.0.0.md).
-5. Start the documentation workflow, then publish the LinkedIn post.
+2. Upload the social preview, see [repository settings](DISCOVERABILITY.md).
+3. Publish the [LinkedIn post](LINKEDIN_POST.md).
+4. Find an independent reviewer ([#7](https://github.com/MiladMohammadi-AI/mcp-shield/issues/7)).

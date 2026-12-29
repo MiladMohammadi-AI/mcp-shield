@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mcp-shield"
-version = "1.0.0rc1"
+version = "1.0.0"
 description = "Experimental security gateway for AI agents: inspects MCP tool metadata, enforces least-privilege policy, holds sensitive calls for human approval and audits tool execution."
 readme = "README.md"
 requires-python = ">=3.12"

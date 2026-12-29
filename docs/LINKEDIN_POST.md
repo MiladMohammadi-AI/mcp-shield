@@ -1,6 +1,18 @@
 # LinkedIn post
 
-Draft for the maintainer. Not published. Attach `assets/marketing/linkedin-carousel.pdf`.
+Final draft for the maintainer. Not published.
+
+| Part | Use |
+| --- | --- |
+| Text | Everything below the line |
+| Document | [linkedin-carousel.pdf](../assets/marketing/linkedin-carousel.pdf), title "MCP Shield: Securing AI Agents at the Tool Layer" |
+| Profile cover, optional | [linkedin-cover.png](../assets/marketing/linkedin-cover.png), 1584 × 396 |
+| Repository | https://github.com/MiladMohammadi-AI/mcp-shield |
+| Release | https://github.com/MiladMohammadi-AI/mcp-shield/releases/tag/v1.0.0 |
+| Documentation | https://miladmohammadi-ai.github.io/mcp-shield/ |
+| Project entry for the profile | [PORTFOLIO.md](PORTFOLIO.md#linkedin-project-entry) |
+
+Change the sentence about AI tools if it does not describe your work accurately, but do not claim more than you did yourself.
 
 ---
 
@@ -27,9 +39,11 @@ Three lessons:
 2. Policies and approvals still work when detection misses.
 3. Let the server confirm that nothing ran. Do not take the gateway's word for it.
 
-It does not inspect tool results yet, and an allowed tool can still be misused within its limits.
+It is experimental. It does not inspect tool results yet, an allowed tool can still be misused within its limits, and no independent person has audited it. I developed it with AI tools, and an AI-run security review found 23 defects that are now fixed.
 
+Version 1.0.0 is out now.
 Code, benchmark and every missed case: https://github.com/MiladMohammadi-AI/mcp-shield
+Documentation: https://miladmohammadi-ai.github.io/mcp-shield/
 
 Which actions would you never let an AI agent take without asking a person?
 

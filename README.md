@@ -1,9 +1,10 @@
 <p align="center">
-  <img src="assets/marketing/banner.png" alt="MCP Shield: security gateway for AI agents that use the Model Context Protocol" width="100%">
+  <img src="assets/marketing/banner.png" alt="MCP Shield: experimental security gateway for AI agents that use the Model Context Protocol" width="100%">
 </p>
 
 <p align="center">
   <a href="https://github.com/MiladMohammadi-AI/mcp-shield/actions/workflows/ci.yml"><img src="https://github.com/MiladMohammadi-AI/mcp-shield/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="https://github.com/MiladMohammadi-AI/mcp-shield/releases/latest"><img src="https://img.shields.io/github/v/release/MiladMohammadi-AI/mcp-shield?color=2b95d6" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/python-3.12%2B-2b95d6" alt="Python 3.12 or newer">
   <img src="https://img.shields.io/badge/MCP_SDK-2.4.1-2b95d6" alt="Official MCP SDK 2.4.1">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2b95d6" alt="MIT license"></a>
@@ -15,7 +16,7 @@
   <a href="#use-cases">Use cases</a> ·
   <a href="#measured-results">Results</a> ·
   <a href="#what-it-does-not-do">Limits</a> ·
-  <a href="docs/index.md">Documentation</a>
+  <a href="https://miladmohammadi-ai.github.io/mcp-shield/">Documentation</a>
 </p>
 
 **MCP Shield is an experimental open-source security gateway that sits between an AI agent and its MCP servers.** It inspects tool metadata for poisoning, enforces a least-privilege policy written in YAML, holds sensitive calls until a person approves them, and records every decision. The agent keeps speaking plain Model Context Protocol and needs no code changes.
@@ -40,7 +41,7 @@ MCP Shield hides this tool from the agent, blocks calls to it, and shows a revie
 
 ## Quick start
 
-You need Python 3.12 or newer, plus Node.js 22 or newer to build the dashboard.
+You need Python 3.12 or newer, plus Node.js 22.12 or newer to build the dashboard.
 
 ```powershell
 git clone https://github.com/MiladMohammadi-AI/mcp-shield.git
@@ -153,7 +154,7 @@ These are demonstrations. MCP Shield has no known production deployment.
 
 ![Share of malicious tools blocked, by data set](docs/assets/charts/detection-by-set.svg)
 
-The gateway raised the median time of a local call from 2.8 ms to 8.5 ms. In an earlier run on the same laptop, busy with other work, it went from 6.6 ms to 18.9 ms. See [methodology](docs/benchmark-methodology.md) and [all results](docs/results.md), including every miss.
+The gateway raised the median time of a local call from 2.8 ms to 8.5 ms. In an earlier run on the same laptop, busy with other work, it went from 6.6 ms to 18.9 ms. To repeat the measurement, install the development packages as shown under [testing](#testing) and run `python -m benchmarks.run`. It takes about one minute. Times depend on the machine. See [methodology](docs/benchmark-methodology.md) and [all results](docs/results.md).
 
 ## What it does not do
 
@@ -163,7 +164,7 @@ The gateway raised the median time of a local call from 2.8 ms to 8.5 ms. In an 
 - **It only guards calls that pass through it.** An agent with a direct connection or a shell can go around it.
 - **The audit log is not tamper-proof.** Whoever can write to the database file can change it.
 - **Access tokens do not expire.** To revoke one, change its environment variable and restart the gateway.
-- **No independent person has audited it.** An AI-run review found 23 defects before the release candidate, and more are possible.
+- **No independent person has audited it.** An AI-run review found 23 defects before the first release, and more are possible.
 - **Synthetic tests do not prove real-world security.** All test cases were written for this project.
 
 Read the [threat model](docs/threat-model.md) and [limitations](docs/limitations.md) before relying on it.
@@ -195,6 +196,8 @@ docs/               documentation site, diagrams and screenshots
 ```
 
 ## Documentation
+
+**[Documentation website](https://miladmohammadi-ai.github.io/mcp-shield/)**, or the same pages in this repository:
 
 [Getting started](docs/getting-started.md) ·
 [Configuration](docs/configuration.md) ·
