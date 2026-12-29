@@ -102,7 +102,7 @@ Until the branch is pushed, clone the local folder instead. The fresh clone in t
 | --- | --- | --- |
 | Backend | `pytest -n 6 --cov` | **303 passed**, 0 failed: 195 unit, 91 security, 7 integration, 10 API |
 | Backend on Linux | same, Ubuntu 26.04, Python 3.14.4 | **303 passed** |
-| Dashboard components | `npm test` | 22 passed |
+| Dashboard components | `npm test` | 26 passed |
 | Browser | `npm run e2e` | 5 passed, 4 on desktop and 1 on a phone size |
 | Workflows | `actionlint` | No findings |
 | Style and types | `ruff check`, `ruff format --check`, `mypy`, `eslint`, `tsc` | No findings |
@@ -287,7 +287,7 @@ The wording of each criterion is in [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA
 | AP-4 | PASS | `unit/test_approval.py`: `test_requester_cannot_decide`; `api/test_api.py`: `test_access_control` | None |
 | AU-1 | PASS | `unit/test_audit.py`; `api/test_api.py`: `test_audit_search_detail_and_export` | None |
 | AU-2 | PASS | `unit/test_redaction.py`; *pipeline*: `test_secrets_in_arguments_do_not_reach_the_database` | None |
-| UI-1 | PASS | `frontend/e2e/smoke.spec.ts` opens all nine areas with live data. `frontend/src/test/app.test.tsx` checks loading and errors on all nine, and empty states where a list can be empty | None |
+| UI-1 | PASS | `frontend/e2e/smoke.spec.ts` opens all nine areas with live data. `frontend/src/test/app.test.tsx` checks loading and errors on all nine, and empty states on the five areas that show lists | None |
 | UI-2 | PASS | `smoke.spec.ts` on desktop and phone size; `scripts/capture.mjs` found no sideways scrolling at 390 and 1440 pixels | None |
 | EX-1 | PASS | Section 17 | None |
 | BM-1 | PASS | `python -m benchmarks.run` and `python -m benchmarks.charts` | None |

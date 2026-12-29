@@ -200,6 +200,19 @@ describe("other states", () => {
     expect(await screen.findByText("The playground needs demo mode")).toBeInTheDocument();
   });
 
+  it.each([
+    ["approvals", "No requests are waiting"],
+    ["threats", "No findings"],
+    ["tools", "No tools discovered"],
+    ["audit", "No event matches"],
+  ])("explains an empty list: /%s", async (area, title) => {
+    routes["GET /api/approvals"] = routes["GET /api/findings"] = () => ({ body: [] });
+    routes["GET /api/rules"] = routes["GET /api/tools"] = () => ({ body: [] });
+    routes["GET /api/audit"] = () => ({ body: { total: 0, events: [] } });
+    open(`/${area}`);
+    expect(await screen.findByText(title)).toBeInTheDocument();
+  });
+
   it("handles an unknown address", async () => {
     open("/nowhere");
     expect(await screen.findByText("This page does not exist")).toBeInTheDocument();
