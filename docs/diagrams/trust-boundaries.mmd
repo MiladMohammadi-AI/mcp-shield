@@ -1,0 +1,21 @@
+flowchart LR
+  subgraph untrustedA["Untrusted: may be manipulated"]
+    agent["AI agent"]
+  end
+  subgraph trusted["Trusted"]
+    gateway["Gateway process"]
+    files["Configuration<br/>and policy files"]
+    db[("Database")]
+    files --> gateway
+    gateway --- db
+  end
+  subgraph untrustedB["Untrusted: may lie about itself"]
+    server["MCP server and<br/>its metadata"]
+  end
+  subgraph people["Trusted people"]
+    reviewer["Reviewer"]
+  end
+  agent -->|"agent token"| gateway
+  gateway -->|"checked calls"| server
+  server -.->|"results pass through<br/>without inspection"| gateway
+  reviewer -->|"separate console token"| gateway

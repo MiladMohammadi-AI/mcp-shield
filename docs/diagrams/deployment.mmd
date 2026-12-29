@@ -1,0 +1,13 @@
+flowchart LR
+  subgraph host["Your machine or server"]
+    subgraph container["Container or Python process"]
+      app["mcp-shield<br/>port 8787"]
+      labs["Stdio MCP servers<br/>(child processes)"]
+      app --> labs
+    end
+    volume[("Volume<br/>shield-data")]
+    app --> volume
+  end
+  client["MCP client"] -->|"/mcp with agent token"| app
+  browser["Browser"] -->|"/ with console token"| app
+  app -->|"HTTP"| remote["Remote MCP<br/>servers"]

@@ -1,0 +1,8 @@
+flowchart LR
+  args["Raw arguments<br/>from the agent"] --> memory["Gateway memory"]
+  memory -->|"unchanged, if permitted"| server["MCP server"]
+  memory -->|"SHA-256 fingerprint"| db[("Database")]
+  memory -->|"redacted copy"| db
+  server -->|"result"| agent["AI agent"]
+  server -.->|"status and duration only"| db
+  db --> reviewer["Reviewer and<br/>auditor"]

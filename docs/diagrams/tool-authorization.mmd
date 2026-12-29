@@ -1,0 +1,10 @@
+flowchart TB
+  call["tools/call"] --> known["1. Known tool, trusted metadata"]
+  known -->|ok| schema["2. Arguments match schema"]
+  schema -->|ok| policy["3. Policy permits it"]
+  policy -->|ok| fresh["4. Metadata unchanged"]
+  fresh -->|ok| approved["5. Approval, if required"]
+  approved -->|ok| log["6. Decision logged"]
+  log --> execute["7. Execute once"]
+  known & schema & policy & fresh & log -->|fails| deny["Denied, nothing runs"]
+  approved -->|missing| held["Held, nothing runs"]

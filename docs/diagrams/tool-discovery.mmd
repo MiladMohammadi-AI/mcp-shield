@@ -1,0 +1,13 @@
+sequenceDiagram
+  participant A as AI agent
+  participant G as Gateway
+  participant I as Inspector
+  participant S as MCP server
+  G->>S: tools/list (at start, on demand and before execution)
+  S-->>G: names, descriptions, schemas
+  G->>I: inspect all metadata
+  I-->>G: findings with severity and evidence
+  G->>G: compare fingerprint with the pinned one
+  Note over G: available, untrusted, changed or blocked
+  A->>G: tools/list
+  G-->>A: only available tools that the role may use

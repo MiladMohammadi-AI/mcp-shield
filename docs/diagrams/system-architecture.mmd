@@ -1,0 +1,10 @@
+flowchart TB
+  agent["AI agent (MCP client)"] -->|"MCP over stdio or HTTP"| shield
+  subgraph shield["MCP Shield"]
+    direction LR
+    gateway["Gateway"] --> inspector["Security inspector"] --> policy["Policy engine"] --> approval["Approval engine"]
+  end
+  shield -->|"permitted calls only"| servers["MCP servers"]
+  shield -->|"every decision"| audit[("Audit log")]
+  audit --> dashboard["Monitoring API<br/>and dashboard"]
+  reviewer(["Human reviewer"]) -->|"approve or reject"| dashboard

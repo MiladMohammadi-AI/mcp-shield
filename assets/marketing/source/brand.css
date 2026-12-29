@@ -1,0 +1,22 @@
+* { box-sizing: border-box; margin: 0 }
+:root { --ground: #0a111f; --panel: #101a2c; --line: #26344d; --ink: #e8eef7; --muted: #9fb0c9; --cyan: #22c3e6; --blue: #2b95d6; --amber: #e0a126; --red: #ff6b70 }
+body { background: var(--ground); color: var(--ink); font-family: "Segoe UI", Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased }
+.art { position: relative; overflow: hidden; background: var(--ground) }
+.name { font-weight: 700; letter-spacing: -0.02em }
+.muted { color: var(--muted) }
+.shot { border: 1px solid var(--line); border-radius: 12px; display: block }
+.flow { display: flex; align-items: center; gap: 14px }
+.box { border: 1.5px solid var(--line); border-radius: 10px; background: var(--panel); padding: 14px 20px; font-weight: 600; text-align: center }
+.box.on { border-color: var(--cyan) }
+.arrow { width: 28px; height: 2px; background: #5a6f91; position: relative; flex: none }
+.arrow::after { content: ""; position: absolute; right: 0; top: -4px; border-left: 8px solid #5a6f91; border-top: 5px solid transparent; border-bottom: 5px solid transparent }
+.slide { width: 1080px; height: 1350px; padding: 84px 80px; display: flex; flex-direction: column; page-break-after: always; break-after: page }
+.slide h2 { font-size: 66px; line-height: 1.08; letter-spacing: -0.025em; font-weight: 700; text-wrap: balance }
+.slide p, .slide li { font-size: 33px; line-height: 1.42; color: #c9d5e6 }
+.slide ul { padding-left: 34px; display: grid; gap: 18px }
+.foot { margin-top: auto; padding-top: 28px; display: flex; align-items: center; gap: 16px; font-size: 26px; color: var(--muted) }
+.foot img { width: 42px }
+.foot span:last-child { margin-left: auto; font-variant-numeric: tabular-nums }
+.stat { border-top: 2px solid var(--line); padding-top: 22px }
+.stat b { display: block; font-size: 84px; letter-spacing: -0.03em; line-height: 1.05 }
+.stat span { font-size: 28px; color: var(--muted); line-height: 1.35; display: block; margin-top: 8px }
