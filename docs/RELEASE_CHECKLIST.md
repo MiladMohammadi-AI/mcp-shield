@@ -1,6 +1,6 @@
 # Release checklist: v1.0.0
 
-State on 29 December 2026. Nothing below "After approval" has been done.
+State on 29 December 2026.
 
 ## Before review
 
@@ -13,20 +13,22 @@ State on 29 December 2026. Nothing below "After approval" has been done.
 - [x] Release notes are prepared
 - [x] README, screenshots, diagrams, recording and links are checked
 
-## Review
+## Release
 
-- [ ] The pull request is reviewed and approved by a person
-- [ ] The maintainer has worked through the [learning guide](LEARNING_GUIDE.md)
-- [ ] The container is started once with Docker Desktop (recommended)
+- [x] The maintainer approved the merge and the release
+- [x] Version `1.0.0` in `pyproject.toml` and a dated changelog entry
+- [ ] CI passes on `main` before the tag is created
+- [ ] Tag `v1.0.0` and GitHub release with the [release notes](release-notes-v1.0.0.md)
+- [ ] Documentation website published
+- [ ] Description, website and topics from [DISCOVERABILITY.md](DISCOVERABILITY.md)
+- [ ] Private vulnerability reporting enabled
+- [ ] Repository, release page, website and installation checked after publication
 
-## After approval
+## Still open, for the maintainer
 
-- [ ] Change the version from `1.0.0rc1` to `1.0.0` in `pyproject.toml`
-- [ ] Rename "Unreleased" in the changelog to `1.0.0` with the date
-- [ ] Merge the pull request and wait for CI on `main`
-- [ ] Create the tag `v1.0.0` and the release with the [prepared notes](release-notes-v1.0.0.md)
-- [ ] Enter the description, topics and social preview from [DISCOVERABILITY.md](DISCOVERABILITY.md)
-- [ ] Enable private vulnerability reporting, Dependabot alerts and secret scanning
-- [ ] Require the CI jobs for `main`
-- [ ] Start the workflow *Publish documentation*
-- [ ] Publish the LinkedIn post
+- [ ] A person other than the author reviews the code ([#7](https://github.com/MiladMohammadi-AI/mcp-shield/issues/7))
+- [ ] Work through the [learning guide](LEARNING_GUIDE.md)
+- [ ] Start the container once with Docker Desktop
+- [ ] Upload the social preview image
+- [ ] Enable Dependabot alerts and require the CI jobs for `main`
+- [ ] Publish the [LinkedIn post](LINKEDIN_POST.md)

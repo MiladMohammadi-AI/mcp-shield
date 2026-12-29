@@ -1,8 +1,14 @@
 # Final report
 
-State of the release candidate `1.0.0rc1` on 29 December 2026, branch `release/v1.0.0-rc`. All commands were run on a Windows 11 laptop with Python 3.12.10 and Node.js, most of them in a fresh clone. The Python part was also tested on Ubuntu 26.04 with Python 3.14.4.
+State of version `1.0.0` on 29 December 2026. All commands were run on a Windows 11 laptop with Python 3.12.10 and Node.js, most of them in a fresh clone. The Python part was also tested on Ubuntu 26.04 with Python 3.14.4.
 
-The branch is proposed in [pull request 1](https://github.com/MiladMohammadi-AI/mcp-shield/pull/1). Nothing has been tagged or released, and neither the documentation site nor the LinkedIn post is published.
+| | |
+| --- | --- |
+| Repository | https://github.com/MiladMohammadi-AI/mcp-shield |
+| Release | https://github.com/MiladMohammadi-AI/mcp-shield/releases/tag/v1.0.0 |
+| Documentation | https://miladmohammadi-ai.github.io/mcp-shield/ |
+
+The LinkedIn post is prepared and not published.
 
 ## 1. Executive summary
 
@@ -57,7 +63,6 @@ resolve tool → check status → validate arguments → policy → read the too
 
 ## 6. Partially completed features
 
-- **Documentation site:** builds without warnings. Not published.
 - **Container:** verified in CI on Linux only. Nobody has started it with Docker Desktop on Windows or macOS.
 
 ## 7. Missing features
@@ -94,7 +99,7 @@ npm --prefix frontend run build
 mcp-shield demo
 ```
 
-Until the branch is merged, add `--branch release/v1.0.0-rc` to the clone command.
+Add `--branch v1.0.0` to the clone command to get exactly this release.
 
 ## 10. Test results
 
@@ -263,15 +268,15 @@ Each was run in the fresh clone on Windows and on Ubuntu. The demo was started i
 
 **Good:** the first paragraph explains the purpose, a recording shows the product, the smallest example needs one command, and limits and misses are stated next to the results.
 
-**Weaker:** it is long, the recording is 3.4 MB, and the CI badge shows no result until the workflow has run on `main`. No outside reader has tested it.
+**Weaker:** it is long, the recording is 3.4 MB, and no outside reader has tested it.
 
 ## 19. Search discoverability
 
-Description, 17 topics, social preview and pages for six common questions are prepared in [DISCOVERABILITY.md](DISCOVERABILITY.md). The maintainer has to enter the settings on GitHub. No position or traffic is promised.
+Description, 17 topics, social preview and pages for six common questions are listed in [DISCOVERABILITY.md](DISCOVERABILITY.md) with their current state. No position or traffic is promised.
 
 ## 20. Documentation website
 
-Built locally in strict mode. The workflow `pages.yml` only starts by hand. Not published.
+Built in strict mode and published with GitHub Pages at https://miladmohammadi-ai.github.io/mcp-shield/. The workflow `pages.yml` only starts by hand.
 
 ## 21. Marketing assets
 
@@ -287,19 +292,24 @@ The [learning guide](LEARNING_GUIDE.md) has checkpoints with exercises and 30 in
 
 ## 24. Git status
 
-Branch `release/v1.0.0-rc` is proposed for `main` in [pull request 1](https://github.com/MiladMohammadi-AI/mcp-shield/pull/1). The history was not rewritten. Every new commit has Milad Mohammadi as author, without additional trailers.
+The release candidate was merged into `main` with [pull request 1](https://github.com/MiladMohammadi-AI/mcp-shield/pull/1). CI on the merge commit passed ([run 52553832613](https://github.com/MiladMohammadi-AI/mcp-shield/actions/runs/52553832613)). The merge had the maintainer's approval, but no person has recorded a review of the code. The history was not rewritten. Every new commit has Milad Mohammadi as author, without additional trailers.
 
 Before the push, the full history was checked for secrets, private email addresses, local paths, large files and image metadata. Nothing was found that had to be removed. The CV text, the LinkedIn draft and the learning guide are part of the public repository.
 
-## 25. Suggested release notes
+## 25. Release notes
 
-See [release-notes-v1.0.0.md](release-notes-v1.0.0.md). They are prepared and not published. The [release checklist](RELEASE_CHECKLIST.md) lists the remaining steps. Before tagging, change the version from `1.0.0rc1` to `1.0.0` and date the changelog entry.
+See [release-notes-v1.0.0.md](release-notes-v1.0.0.md). The [release checklist](RELEASE_CHECKLIST.md) shows what is done and what is still open.
 
 ## 26. External dependencies
 
 - **Runtime:** seven direct Python packages, all versions pinned, and `constraints.txt` for the indirect ones
 - **To build the dashboard:** Node.js 22 or newer and the packages in `package-lock.json`
 - **Services:** none. No API key, no paid service and no telemetry
+
+### Dependency updates that are not part of the release
+
+- **Failed:** Dependabot could not update TypeScript from 6.0.3 to 7.1.2 ([run 52553843173](https://github.com/MiladMohammadi-AI/mcp-shield/actions/runs/52553843173)). `typescript-eslint` 8.79.0 only accepts TypeScript below 6.1. TypeScript stays at 6.0.3, and the dashboard is not affected.
+- **Open on purpose:** Node.js 26 ([#8](https://github.com/MiladMohammadi-AI/mcp-shield/pull/8)), Python 3.15 ([#9](https://github.com/MiladMohammadi-AI/mcp-shield/pull/9)), `@types/node` 26 ([#10](https://github.com/MiladMohammadi-AI/mcp-shield/pull/10)) and the minor update of pytest-xdist to 3.9.0 ([#11](https://github.com/MiladMohammadi-AI/mcp-shield/pull/11)). Their CI passes, but they were not reviewed for this release.
 
 ## 27. Known bugs
 
@@ -324,7 +334,7 @@ Issues [#2](https://github.com/MiladMohammadi-AI/mcp-shield/issues/2) to [#7](ht
 
 ## 30. Release readiness
 
-**Ready for independent review.** All feasible checks pass, and no known defect prevents a release as an early version with the stated limits. It should not be the only protection of a critical system.
+**Released as an experimental version.** All feasible checks pass, and no known defect prevented a release with the stated limits. An independent review is still open. MCP Shield should not be the only protection of a critical system.
 
 Suggested order for a reviewer:
 
@@ -334,7 +344,7 @@ Suggested order for a reviewer:
 4. Run `python examples/untrusted-mcp-server/run.py` and `mcp-shield demo`.
 5. Read the [threat model](threat-model.md) and look for a missing threat.
 
-Steps that wait for the maintainer's approval: merge, version `1.0.0` and changelog date, tag, release, documentation site and LinkedIn post. The settings in [DISCOVERABILITY.md](DISCOVERABILITY.md) also have to be entered. On 29 December 2026 the repository had a description but no topics.
+Open steps for the maintainer are in the [release checklist](RELEASE_CHECKLIST.md).
 
 ## Acceptance criteria
 

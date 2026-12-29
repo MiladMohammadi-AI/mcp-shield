@@ -52,4 +52,10 @@ pip install -e ".[docs]" -c constraints.txt
 mkdocs serve
 ```
 
-The site is published only by starting the workflow *Publish documentation* by hand.
+The [site](https://miladmohammadi-ai.github.io/mcp-shield/) is published only by starting the workflow *Publish documentation* by hand.
+
+## Dependency updates
+
+Dependabot proposes updates every week. Major versions are reviewed one by one and not merged automatically.
+
+One update is known to fail: TypeScript 6.0.3 to 7.1.2, tried on 29 December 2026. The current `typescript-eslint` 8.79.0 only accepts TypeScript below 6.1, so Dependabot could not resolve the packages and its job is marked as failed. TypeScript stays at 6.0.3 until `typescript-eslint` supports version 7. The dashboard itself is not affected.

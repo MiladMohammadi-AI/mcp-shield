@@ -55,7 +55,7 @@ const slide = (number, body) =>
   `<section class="slide">${body}<div class="foot"><img src="${logo}"><span>MCP Shield</span><span>${number} / 6</span></div></section>`;
 const slides = [
   `<img src="${logo}" style="width:170px;margin-top:40px"><h2 style="font-size:92px;margin-top:64px">MCP Shield: Securing AI Agents at the Tool Layer</h2>
-   <p style="margin-top:44px;font-size:38px">An open-source security gateway between AI agents and the MCP tools they call.</p>
+   <p style="margin-top:44px;font-size:38px">An experimental open-source security gateway between AI agents and the MCP tools they call.</p>
    <div style="margin-top:80px">${boxes(["Agent", "Inspect", "Policy", "Approval", "Server"], 27)}</div>`,
   `<h2>The problem: untrusted MCP tools and excessive agent permissions</h2>
    <p style="margin-top:44px">This is a real tool description from the project's test lab. The model reads it. The user usually does not.</p>
@@ -76,9 +76,9 @@ const slides = [
    <img src="${chart("detection-by-set")}" style="width:92%;margin-top:40px;border-radius:12px">
    <p class="muted" style="font-size:25px;margin-top:22px">Median time per call rose from ${latency.baseline.median_ms.toFixed(1)} to ${latency.full.median_ms.toFixed(1)} ms on one laptop.</p>`,
   `<h2>What I learned, and what it cannot do</h2>
-   <ul style="margin-top:48px"><li>Rules that scored ${pct(report.detection.development.overall.recall)} on my own examples caught ${pct(holdout.recall)} of unseen ones. Measure on data you did not tune on.</li><li>Policy does not need to recognize an attack. On its own it stopped ${report.end_to_end.policy.calls.tp} of ${report.end_to_end.policy.calls.unsafe} unsafe calls to ordinary tools.</li><li>Tool results are not inspected, and an allowed tool can still be misused within its limits.</li><li>Synthetic tests do not prove real-world security.</li></ul>
+   <ul style="margin-top:48px"><li>Rules that scored ${pct(report.detection.development.overall.recall)} on my own examples caught ${pct(holdout.recall)} of unseen ones. Measure on data you did not tune on.</li><li>Policy does not need to recognize an attack. On its own it stopped ${report.end_to_end.policy.calls.tp} of ${report.end_to_end.policy.calls.unsafe} unsafe calls to ordinary tools.</li><li>Tool results are not inspected, and an allowed tool can still be misused within its limits.</li><li>Synthetic tests do not prove real-world security. No independent person has audited the code yet.</li></ul>
    <p style="margin-top:56px;font-size:38px;color:var(--ink);font-weight:600">Which agent actions should never run without a person?</p>
-   <p style="margin-top:36px;color:var(--cyan)">github.com/MiladMohammadi-AI/mcp-shield</p>`,
+   <p style="margin-top:36px;color:var(--cyan)">github.com/MiladMohammadi-AI/mcp-shield<br>miladmohammadi-ai.github.io/mcp-shield</p>`,
 ];
 
 const browser = await chromium.launch();
@@ -89,13 +89,13 @@ const picture = async (name, width, height, body) => {
   await page.setContent(html(body), { waitUntil: "load" });
   await page.screenshot({ path: fileURLToPath(out(name)), clip: { x: 0, y: 0, width, height } });
 };
-const title = "Security gateway for AI agents that use the Model Context Protocol";
+const title = "Experimental security gateway for AI agents and their MCP tools";
 await picture("banner.png", 1600, 640, wide(1600, 640, title, shot("overview")));
 await picture("social-preview.png", 1280, 640, wide(1280, 640, title, shot("overview"), 0.86, 70));
 await picture("linkedin-cover.png", 1584, 396, `
 <div class="art" style="width:1584px;height:396px;padding:0 80px 0 440px;display:flex;flex-direction:column;justify-content:center">
   <div style="display:flex;align-items:center;gap:22px"><img src="${logo}" style="width:84px"><div class="name" style="font-size:64px">MCP Shield</div></div>
-  <div style="font-size:30px;font-weight:600;margin:16px 0 30px">Security gateway for AI agents that use the Model Context Protocol</div>
+  <div style="font-size:30px;font-weight:600;margin:16px 0 30px">${title}</div>
   ${boxes(LAYERS, 21)}
 </div>`);
 await page.setViewportSize({ width: 1080, height: 1350 });

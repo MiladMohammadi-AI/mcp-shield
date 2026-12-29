@@ -1,6 +1,6 @@
 # Roadmap
 
-Each phase runs the same loop: plan, implement, execute, test, review, fix, document, verify.
+All phases up to version 1.0.0 are complete. Each phase ran the same loop: plan, implement, execute, test, review, fix, document, verify.
 Status and acceptance criteria are kept in the `docs` directory of the repository.
 
 | Phase | Outcome |

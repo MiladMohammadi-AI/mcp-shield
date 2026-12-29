@@ -2,9 +2,9 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow [Semantic Versioning](https://semver.org).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-29
 
-Release candidate for 1.0.0. Not published yet.
+First public release. Experimental, without an independent security audit.
 
 ### Added
 
@@ -30,3 +30,5 @@ Release candidate for 1.0.0. Not published yet.
 - The audit log is not tamper-proof.
 - Access tokens do not expire.
 - No independent security audit has taken place.
+
+[1.0.0]: https://github.com/MiladMohammadi-AI/mcp-shield/releases/tag/v1.0.0

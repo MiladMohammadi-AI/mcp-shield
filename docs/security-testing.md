@@ -34,7 +34,7 @@ Tests named without a file are in `tests/security/test_pipeline.py`. The integra
 
 ## Security review
 
-Before the release candidate, a separate review tried to break the gateway with working exploits. It confirmed 23 defects. Three were serious: the SDK could send one approved call several times, a database error could leave a changed tool trusted, and on Windows a crafted dashboard address could make the gateway contact a network share. All were fixed. The [final report](https://github.com/MiladMohammadi-AI/mcp-shield/blob/main/docs/FINAL_REPORT.md) lists them. The review was done with an AI tool, so it does not replace an audit by an independent person.
+Before the first release, a separate review tried to break the gateway with working exploits. It confirmed 23 defects. Three were serious: the SDK could send one approved call several times, a database error could leave a changed tool trusted, and on Windows a crafted dashboard address could make the gateway contact a network share. All were fixed. The [final report](https://github.com/MiladMohammadi-AI/mcp-shield/blob/main/docs/FINAL_REPORT.md) lists them. The review was done with an AI tool, so it does not replace an audit by an independent person.
 
 ```powershell
 pytest tests/security
