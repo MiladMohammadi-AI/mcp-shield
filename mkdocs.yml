@@ -1,0 +1,75 @@
+site_name: MCP Shield
+site_description: Experimental open-source security gateway for AI agents that use the Model Context Protocol. Tool inspection, least privilege, human approval and audit logging.
+site_url: https://miladmohammadi-ai.github.io/mcp-shield/
+repo_url: https://github.com/MiladMohammadi-AI/mcp-shield
+repo_name: MiladMohammadi-AI/mcp-shield
+edit_uri: ""
+copyright: MIT License, Milad Mohammadi
+strict: true
+
+theme:
+  name: material
+  font: false # no requests to font servers
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
+  icon: { repo: fontawesome/brands/github }
+  palette:
+    - { media: "(prefers-color-scheme: dark)", scheme: slate, primary: custom, accent: cyan, toggle: { icon: material/weather-sunny, name: Light mode } }
+    - { media: "(prefers-color-scheme: light)", scheme: default, primary: custom, accent: cyan, toggle: { icon: material/weather-night, name: Dark mode } }
+  features: [navigation.tabs, navigation.sections, navigation.top, navigation.footer, content.code.copy, search.suggest, search.highlight, toc.follow]
+
+extra_css: [assets/site.css]
+extra: { generator: false }
+plugins: [search]
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc: { permalink: true }
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.snippets: { base_path: ["."], check_paths: true }
+
+exclude_docs: |
+  /diagrams/
+  FINAL_REPORT.md
+  PROGRESS.md
+  ACCEPTANCE_CRITERIA.md
+  LEARNING_GUIDE.md
+  LINKEDIN_POST.md
+  PORTFOLIO.md
+  DISCOVERABILITY.md
+  RELEASE_CHECKLIST.md
+  release-notes-v1.0.0.md
+
+nav:
+  - Home: index.md
+  - Get started:
+      - Getting started: getting-started.md
+      - MCP integration: mcp-integration.md
+      - Configuration: configuration.md
+      - FAQ: faq.md
+  - Concepts:
+      - Architecture: architecture.md
+      - Security policies: policies.md
+      - Approval workflows: approvals.md
+      - Threat model: threat-model.md
+      - Limitations: limitations.md
+  - Guides:
+      - Use cases: use-cases.md
+      - Secure MCP tools: guides/secure-mcp-tools.md
+      - Enforce least privilege: guides/least-privilege.md
+      - Require human approval: guides/human-approval.md
+      - Inspect tool metadata: guides/inspect-tool-metadata.md
+      - Audit tool execution: guides/audit-tool-execution.md
+      - Evaluate a gateway: guides/evaluate-a-gateway.md
+  - Evaluation:
+      - Methodology: benchmark-methodology.md
+      - Results: results.md
+      - Security testing: security-testing.md
+  - Reference:
+      - API: api.md
+      - Development: development.md
+      - Contributing: contributing.md
+      - Changelog: changelog.md
+      - Roadmap: ROADMAP.md

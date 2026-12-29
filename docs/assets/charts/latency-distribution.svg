@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 580" width="1000" height="580" role="img" aria-label="Time for one permitted call" font-family="'Segoe UI', system-ui, 'Helvetica Neue', Arial, sans-serif">
+<rect width="1000" height="580" rx="10" fill="#101a2c"/>
+<text x="30" y="46" font-size="24" font-weight="700" fill="#e8eef7">Time for one permitted call</text>
+<text x="30" y="76" font-size="16" fill="#9fb0c9">500 calls each over local stdio. Box: middle half. Whiskers: 5th to 95th percentile.</text>
+<path d="M250.0 108.0L250.0 508.0" stroke="#26344d" stroke-width="1" fill="none"/>
+<text x="250.0" y="532.0" font-size="14" fill="#9fb0c9" text-anchor="middle">0</text>
+<path d="M345.3 108.0L345.3 508.0" stroke="#26344d" stroke-width="1" fill="none"/>
+<text x="345.3" y="532.0" font-size="14" fill="#9fb0c9" text-anchor="middle">2</text>
+<path d="M440.5 108.0L440.5 508.0" stroke="#26344d" stroke-width="1" fill="none"/>
+<text x="440.5" y="532.0" font-size="14" fill="#9fb0c9" text-anchor="middle">4</text>
+<path d="M535.8 108.0L535.8 508.0" stroke="#26344d" stroke-width="1" fill="none"/>
+<text x="535.8" y="532.0" font-size="14" fill="#9fb0c9" text-anchor="middle">6</text>
+<path d="M631.0 108.0L631.0 508.0" stroke="#26344d" stroke-width="1" fill="none"/>
+<text x="631.0" y="532.0" font-size="14" fill="#9fb0c9" text-anchor="middle">8</text>
+<path d="M726.3 108.0L726.3 508.0" stroke="#26344d" stroke-width="1" fill="none"/>
+<text x="726.3" y="532.0" font-size="14" fill="#9fb0c9" text-anchor="middle">10</text>
+<path d="M821.5 108.0L821.5 508.0" stroke="#26344d" stroke-width="1" fill="none"/>
+<text x="821.5" y="532.0" font-size="14" fill="#9fb0c9" text-anchor="middle">12</text>
+<path d="M916.8 108.0L916.8 508.0" stroke="#26344d" stroke-width="1" fill="none"/>
+<text x="916.8" y="532.0" font-size="14" fill="#9fb0c9" text-anchor="middle">14</text>
+<text x="600.0" y="560.0" font-size="15" fill="#9fb0c9" text-anchor="middle">Milliseconds</text>
+<text x="236.0" y="169.0" font-size="16" fill="#e8eef7" text-anchor="end">No gateway</text>
+<path d="M350.5 163.0L469.9 163.0" stroke="#9fb0c9" stroke-width="1.5" fill="none"/>
+<path d="M350.5 155.0L350.5 171.0" stroke="#9fb0c9" stroke-width="1.5" fill="none"/>
+<path d="M469.9 155.0L469.9 171.0" stroke="#9fb0c9" stroke-width="1.5" fill="none"/>
+<rect x="367.1" y="147.0" width="37.4" height="32.0" fill="#2b95d6"/>
+<path d="M384.7 147.0L384.7 179.0" stroke="#fff" stroke-width="2.5" fill="none"/>
+<text x="384.7" y="140.0" font-size="15" fill="#e8eef7" text-anchor="middle">2.8 ms</text>
+<text x="236.0" y="245.0" font-size="16" fill="#e8eef7" text-anchor="end">Inspection only</text>
+<path d="M577.3 239.0L822.9 239.0" stroke="#9fb0c9" stroke-width="1.5" fill="none"/>
+<path d="M577.3 231.0L577.3 247.0" stroke="#9fb0c9" stroke-width="1.5" fill="none"/>
+<path d="M822.9 231.0L822.9 247.0" stroke="#9fb0c9" stroke-width="1.5" fill="none"/>
+<rect x="614.1" y="223.0" width="81.1" height="32.0" fill="#2b95d6"/>
+<path d="M654.9 223.0L654.9 255.0" stroke="#fff" stroke-width="2.5" fill="none"/>
+<text x="654.9" y="216.0" font-size="15" fill="#e8eef7" text-anchor="middle">8.5 ms</text>
+<text x="236.0" y="321.0" font-size="16" fill="#e8eef7" text-anchor="end">Policy only</text>
+<path d="M572.7 315.0L923.1 315.0" stroke="#9fb0c9" stroke-width="1.5" fill="none"/>
+<path d="M572.7 307.0L572.7 323.0" stroke="#9fb0c9" stroke-width="1.5" fill="none"/>
+<path d="M923.1 307.0L923.1 323.0" stroke="#9fb0c9" stroke-width="1.5" fill="none"/>
+<rect x="604.7" y="299.0" width="86.4" height="32.0" fill="#2b95d6"/>
+<path d="M640.6 299.0L640.6 331.0" stroke="#fff" stroke-width="2.5" fill="none"/>
+<text x="640.6" y="292.0" font-size="15" fill="#e8eef7" text-anchor="middle">8.2 ms</text>
+<text x="236.0" y="397.0" font-size="16" fill="#e8eef7" text-anchor="end">All layers, no re-check</text>
+<path d="M458.9 391.0L650.8 391.0" stroke="#9fb0c9" stroke-width="1.5" fill="none"/>
+<path d="M458.9 383.0L458.9 399.0" stroke="#9fb0c9" stroke-width="1.5" fill="none"/>
+<path d="M650.8 383.0L650.8 399.0" stroke="#9fb0c9" stroke-width="1.5" fill="none"/>
+<rect x="485.9" y="375.0" width="49.5" height="32.0" fill="#2b95d6"/>
+<path d="M507.2 375.0L507.2 407.0" stroke="#fff" stroke-width="2.5" fill="none"/>
+<text x="507.2" y="368.0" font-size="15" fill="#e8eef7" text-anchor="middle">5.4 ms</text>
+<text x="236.0" y="473.0" font-size="16" fill="#e8eef7" text-anchor="end">MCP Shield (all layers)</text>
+<path d="M590.0 467.0L853.4 467.0" stroke="#9fb0c9" stroke-width="1.5" fill="none"/>
+<path d="M590.0 459.0L590.0 475.0" stroke="#9fb0c9" stroke-width="1.5" fill="none"/>
+<path d="M853.4 459.0L853.4 475.0" stroke="#9fb0c9" stroke-width="1.5" fill="none"/>
+<rect x="622.3" y="451.0" width="81.4" height="32.0" fill="#2b95d6"/>
+<path d="M656.8 451.0L656.8 483.0" stroke="#fff" stroke-width="2.5" fill="none"/>
+<text x="656.8" y="444.0" font-size="15" fill="#e8eef7" text-anchor="middle">8.5 ms</text>
+</svg>

@@ -1,0 +1,15 @@
+# Gateway for a refund agent
+version: 1
+database: ../../data/example.db
+policy: policy.yaml
+
+servers:
+  finance:
+    transport: stdio
+    command: ${PYTHON}
+    args: [test_servers/finance_server.py]
+    cwd: ../..
+    env: { LAB_LEDGER: "${LAB_LEDGER}" }
+
+clients:
+  - { id: operator-agent, role: operator }

@@ -1,0 +1,15 @@
+name: Bug report
+description: Something does not behave as documented
+body:
+  - type: markdown
+    attributes:
+      value: "Do not report vulnerabilities here. See SECURITY.md. Remove tokens and personal data from logs."
+  - type: textarea
+    attributes: { label: What happened, description: Include the expected behaviour }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Steps to reproduce, description: Configuration and policy without secrets }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Version, description: "Output of mcp-shield --version, the Python version and the operating system" }
+    validations: { required: true }

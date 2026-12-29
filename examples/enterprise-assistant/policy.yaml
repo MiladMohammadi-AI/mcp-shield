@@ -1,0 +1,20 @@
+version: 1
+name: enterprise-assistant
+default: deny
+
+operations:
+  "company/search_knowledge_base": read_only
+  "company/get_*": read_only
+  "company/delete_document": sensitive
+
+denylist:
+  - "company/get_employee_record" # personnel files stay out of reach of every agent
+
+roles:
+  analyst:
+    description: Answers questions from the knowledge base and the public directory.
+    operations: [read_only]
+    rules:
+      - id: read-company
+        effect: allow
+        tools: ["company/search_knowledge_base", "company/get_*"]

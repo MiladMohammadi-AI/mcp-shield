@@ -1,0 +1,11 @@
+name: Feature request
+description: Suggest an improvement
+body:
+  - type: textarea
+    attributes: { label: Which problem should this solve }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Proposed behaviour, description: "Include an example of the configuration or policy if it helps" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Security impact, description: "Could this let a call through that is stopped today?" }

@@ -1,0 +1,8 @@
+flowchart LR
+  source["Tool call, approval,<br/>metadata change,<br/>policy reload"] --> redact["Redact secrets<br/>and escape hidden<br/>characters"]
+  redact --> store[("Append to<br/>SQLite")]
+  store -->|"write failed"| stop["Call is refused"]
+  store -->|"written"| go["Call continues"]
+  store --> search["Search, filter,<br/>statistics"]
+  search --> dash["Dashboard"]
+  search --> export["CSV and JSON<br/>export"]

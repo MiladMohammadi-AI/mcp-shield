@@ -1,0 +1,12 @@
+name: Detection gap
+description: Inspection misses a poisoned tool or flags a harmless one
+body:
+  - type: dropdown
+    attributes: { label: Kind, options: [Missed malicious metadata, False alarm] }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Tool metadata, description: "Synthetic or anonymized name, description and schema", render: json }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Why the current result is wrong }
+    validations: { required: true }

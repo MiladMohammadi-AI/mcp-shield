@@ -1,0 +1,21 @@
+services:
+  gateway:
+    build: .
+    image: mcp-shield:local
+    ports:
+      - "127.0.0.1:${SHIELD_PORT:-8787}:8787" # localhost only. Put a TLS proxy in front before exposing it.
+    environment:
+      SHIELD_CONSOLE_TOKEN: ${SHIELD_CONSOLE_TOKEN:?copy .env.example to .env and set a token}
+      SHIELD_ANALYST_TOKEN: ${SHIELD_ANALYST_TOKEN:?copy .env.example to .env and set a token}
+      SHIELD_OPERATOR_TOKEN: ${SHIELD_OPERATOR_TOKEN:?copy .env.example to .env and set a token}
+      SHIELD_ADMIN_AGENT_TOKEN: ${SHIELD_ADMIN_AGENT_TOKEN:?copy .env.example to .env and set a token}
+    volumes:
+      - shield-data:/app/data
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+volumes:
+  shield-data:

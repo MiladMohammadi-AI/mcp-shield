@@ -1,0 +1,16 @@
+sequenceDiagram
+  participant A as AI agent
+  participant G as Gateway
+  participant R as Reviewer
+  participant S as MCP server
+  A->>G: issue_refund (amount 400)
+  G-->>A: approval_required with an ID
+  Note over G: request is bound to client, role, tool,<br/>metadata and exact arguments
+  R->>G: approve once, with a note
+  A->>G: identical call
+  G->>G: consume the approval atomically
+  G->>S: execute
+  S-->>G: result
+  G-->>A: result
+  A->>G: identical call again
+  G-->>A: approval_required (new request)

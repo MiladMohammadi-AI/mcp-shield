@@ -1,0 +1,35 @@
+flowchart TB
+  subgraph entry["Entry points"]
+    direction LR
+    cli["cli"]
+    mcpserver["gateway/server<br/>MCP endpoint"]
+    api["api/app<br/>REST and dashboard"]
+  end
+  subgraph core["Decision core"]
+    direction LR
+    gw["gateway/core<br/>ShieldGateway"]
+    validation["gateway/validation<br/>JSON Schema"]
+    policy["policy<br/>YAML rules"]
+    approvals["approval<br/>single-use grants"]
+  end
+  subgraph tools["Tool knowledge"]
+    direction LR
+    registry["gateway/registry<br/>status and pinned fingerprints"]
+    inspection["inspection<br/>24 rules"]
+    upstream["gateway/upstream<br/>MCP SDK clients"]
+  end
+  audit["audit<br/>redaction and store"]
+  db[("SQLite")]
+  cli --> gw
+  mcpserver --> gw
+  api --> gw
+  gw --> validation
+  gw --> policy
+  gw --> approvals
+  gw --> registry
+  registry --> inspection
+  registry --> upstream
+  gw --> audit
+  approvals --> db
+  registry --> db
+  audit --> db
